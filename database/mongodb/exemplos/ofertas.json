@@ -6,10 +6,10 @@
   "status": "PENDENTE",
   "descricao": "Lote Argentina: Julián Álvarez x2 + Lautaro.",
   "dataCriacao": {
-    "$date": "2026-11-05T14:30:00Z"
+    "$date": "2026-11-05T17:30:00Z"
   },
   "prazoLimite": {
-    "$date": "2027-02-15T23:59:00Z"
+    "$date": "2027-02-16T02:59:00Z"
   },
   "valorDeMercado": {
     "$numberDecimal": "62.00"

@@ -9,6 +9,9 @@
  *
  * Todos os usuários usam a senha: senha1234
  * (hash BCrypt no formato do DelegatingPasswordEncoder do Spring Security).
+ *
+ * Datas em -03:00: a aplicação fixa o fuso America/Sao_Paulo (MarketplaceApplication)
+ * e lê os ISODate como LocalDateTime nesse fuso.
  */
 
 print("ATENÇÃO: o banco '" + db.getName() + "' será APAGADO e recriado com dados de teste.");
@@ -377,29 +380,29 @@ const oferta = (n, tipo, status, cpf, descricao, criacao, prazo, itens, extra) =
 
 const O = {};
 [
-  oferta(1, "VENDA", "PENDENTE", U.ana, "Neymar Legend Ouro, nunca colada.", "2026-11-02T10:00:00Z", "2027-03-01T23:59:00Z",
+  oferta(1, "VENDA", "PENDENTE", U.ana, "Neymar Legend Ouro, nunca colada.", "2026-11-02T10:00:00-03:00", "2027-03-01T23:59:00-03:00",
     [itemOfertado(U.ana, "BRA10", "LEGEND_OURO", 1, "EXCELENTE")], "70.00"),
-  oferta(2, "VENDA", "PENDENTE", U.bruno, "Lote Argentina: Julián Álvarez x2 + Lautaro.", "2026-11-05T14:30:00Z", "2027-02-15T23:59:00Z",
+  oferta(2, "VENDA", "PENDENTE", U.bruno, "Lote Argentina: Julián Álvarez x2 + Lautaro.", "2026-11-05T14:30:00-03:00", "2027-02-15T23:59:00-03:00",
     [itemOfertado(U.bruno, "ARG09", "LEGEND_BRONZE", 2, "RAZOAVEL"), itemOfertado(U.bruno, "ARG11", "COMUM", 1, "EXCELENTE")], "55.00"),
-  oferta(3, "VENDA", "PENDENTE", U.carla, "Cristiano Ronaldo Legend Ouro.", "2026-11-10T09:15:00Z", "2027-01-31T23:59:00Z",
+  oferta(3, "VENDA", "PENDENTE", U.carla, "Cristiano Ronaldo Legend Ouro.", "2026-11-10T09:15:00-03:00", "2027-01-31T23:59:00-03:00",
     [itemOfertado(U.carla, "POR07", "LEGEND_OURO", 1, "EXCELENTE")], "95.00"),
-  oferta(4, "VENDA", "CONCRETIZADA", U.ana, "Rice e Griezmann.", "2026-03-02T11:00:00Z", "2026-04-02T23:59:00Z",
+  oferta(4, "VENDA", "CONCRETIZADA", U.ana, "Rice e Griezmann.", "2026-03-02T11:00:00-03:00", "2026-04-02T23:59:00-03:00",
     [itemOfertado(U.ana, "ENG04", "COMUM", 1, "EXCELENTE"), itemOfertado(U.ana, "FRA07", "COMUM", 1, "RAZOAVEL")], "22.00"),
-  oferta(5, "VENDA", "CONCRETIZADA", U.elisa, "Kaoru Mitoma repetida.", "2026-04-01T08:00:00Z", "2026-05-01T23:59:00Z",
+  oferta(5, "VENDA", "CONCRETIZADA", U.elisa, "Kaoru Mitoma repetida.", "2026-04-01T08:00:00-03:00", "2026-05-01T23:59:00-03:00",
     [itemOfertado(U.elisa, "JPN07", "LEGEND_COMUM", 2, "EXCELENTE")], "30.00"),
-  oferta(6, "VENDA", "CONCRETIZADA", U.carla, "Florian Wirtz repetidas.", "2026-04-18T16:20:00Z", "2026-05-18T23:59:00Z",
+  oferta(6, "VENDA", "CONCRETIZADA", U.carla, "Florian Wirtz repetidas.", "2026-04-18T16:20:00-03:00", "2026-05-18T23:59:00-03:00",
     [itemOfertado(U.carla, "GER08", "COMUM", 2, "RAZOAVEL")], "20.00"),
-  oferta(7, "VENDA", "PENDENTE", U.felipe, "Haaland Legend Ouro, preço de colecionador.", "2026-05-01T12:00:00Z", "2027-05-01T23:59:00Z",
+  oferta(7, "VENDA", "PENDENTE", U.felipe, "Haaland Legend Ouro, preço de colecionador.", "2026-05-01T12:00:00-03:00", "2027-05-01T23:59:00-03:00",
     [itemOfertado(U.felipe, "NOR09", "LEGEND_OURO", 1, "EXCELENTE")], "1500.00"),
-  oferta(8, "VENDA", "EXPIRADA", U.diego, "Hakimi Legend Prata.", "2026-05-10T10:00:00Z", "2026-06-01T23:59:00Z",
+  oferta(8, "VENDA", "EXPIRADA", U.diego, "Hakimi Legend Prata.", "2026-05-10T10:00:00-03:00", "2026-06-01T23:59:00-03:00",
     [itemOfertado(U.diego, "MAR02", "LEGEND_PRATA", 1, "DESGASTADA")], "35.00"),
-  oferta(9, "TROCA", "PENDENTE", U.diego, "Troco Bellingham por Neymar.", "2026-11-12T19:00:00Z", "2027-02-28T23:59:00Z",
+  oferta(9, "TROCA", "PENDENTE", U.diego, "Troco Bellingham por Neymar.", "2026-11-12T19:00:00-03:00", "2027-02-28T23:59:00-03:00",
     [itemOfertado(U.diego, "ENG10", "LEGEND_PRATA", 1, "EXCELENTE")], [itemSolicitado("BRA10", "LEGEND_OURO", 1)]),
-  oferta(10, "TROCA", "PENDENTE", U.elisa, "Lamine Yamal por Messi ou Vini Jr.", "2026-11-15T13:45:00Z", "2027-03-15T23:59:00Z",
+  oferta(10, "TROCA", "PENDENTE", U.elisa, "Lamine Yamal por Messi ou Vini Jr.", "2026-11-15T13:45:00-03:00", "2027-03-15T23:59:00-03:00",
     [itemOfertado(U.elisa, "ESP19", "LEGEND_PRATA", 1, "EXCELENTE")], [itemSolicitado("ARG10", "LEGEND_OURO", 1), itemSolicitado("BRA07", "LEGEND_PRATA", 1)]),
-  oferta(11, "TROCA", "CONCRETIZADA", U.felipe, "Son Heung-min por Pedri.", "2026-05-08T10:30:00Z", "2026-06-08T23:59:00Z",
+  oferta(11, "TROCA", "CONCRETIZADA", U.felipe, "Son Heung-min por Pedri.", "2026-05-08T10:30:00-03:00", "2026-06-08T23:59:00-03:00",
     [itemOfertado(U.felipe, "KOR07", "LEGEND_PRATA", 1, "RAZOAVEL")], [itemSolicitado("ESP08", "LEGEND_BRONZE", 1)]),
-  oferta(12, "TROCA", "EXPIRADA", U.bruno, "Bruno Fernandes por Mbappé.", "2026-06-01T09:00:00Z", "2026-07-01T23:59:00Z",
+  oferta(12, "TROCA", "EXPIRADA", U.bruno, "Bruno Fernandes por Mbappé.", "2026-06-01T09:00:00-03:00", "2026-07-01T23:59:00-03:00",
     [itemOfertado(U.bruno, "POR08", "COMUM", 1, "EXCELENTE")], [itemSolicitado("FRA10", "LEGEND_OURO", 1)])
 ].forEach((doc, i) => { O[i + 1] = doc; });
 db.ofertas.insertMany(Object.values(O));
@@ -425,13 +428,13 @@ const P = {
 
 db.propostas_troca.insertMany([
   { _id: P.aceita, idOferta: O[11]._id.toHexString(), cpfSolicitante: U.carla, status: "ACEITA",
-    dataCriacao: ISODate("2026-05-12T15:00:00Z"), dataResposta: ISODate("2026-05-15T18:10:00Z"),
+    dataCriacao: ISODate("2026-05-12T15:00:00-03:00"), dataResposta: ISODate("2026-05-15T18:10:00-03:00"),
     itens: [itemProposta(U.carla, "ESP08", "LEGEND_BRONZE", 1, "EXCELENTE")] },
   { _id: P.pendente, idOferta: O[9]._id.toHexString(), cpfSolicitante: U.ana, status: "PENDENTE",
-    dataCriacao: ISODate("2026-11-20T10:00:00Z"), dataResposta: null,
+    dataCriacao: ISODate("2026-11-20T10:00:00-03:00"), dataResposta: null,
     itens: [itemProposta(U.ana, "BRA10", "LEGEND_OURO", 1, "EXCELENTE")] },
   { _id: P.recusada, idOferta: O[10]._id.toHexString(), cpfSolicitante: U.bruno, status: "RECUSADA",
-    dataCriacao: ISODate("2026-11-18T09:30:00Z"), dataResposta: ISODate("2026-11-19T11:00:00Z"),
+    dataCriacao: ISODate("2026-11-18T09:30:00-03:00"), dataResposta: ISODate("2026-11-19T11:00:00-03:00"),
     itens: [itemProposta(U.bruno, "BRA05", "COMUM", 1, "RAZOAVEL")] }
 ]);
 
@@ -449,15 +452,15 @@ const C = {
 
 db.concretizacoes.insertMany([
   { _id: C[4], idOferta: O[4]._id.toHexString(), cpfAceitante: U.diego, statusPagamento: "PAGO",
-    dataAceite: ISODate("2026-03-05T17:40:00Z"), codigoTransacao: "FAKE-seed-0004" },
+    dataAceite: ISODate("2026-03-05T17:40:00-03:00"), codigoTransacao: "FAKE-seed-0004" },
   { _id: C[5], idOferta: O[5]._id.toHexString(), cpfAceitante: U.bruno, statusPagamento: "PAGO",
-    dataAceite: ISODate("2026-04-10T20:05:00Z"), codigoTransacao: "FAKE-seed-0005" },
+    dataAceite: ISODate("2026-04-10T20:05:00-03:00"), codigoTransacao: "FAKE-seed-0005" },
   { _id: C[6], idOferta: O[6]._id.toHexString(), cpfAceitante: U.ana, statusPagamento: "PAGO",
-    dataAceite: ISODate("2026-04-22T13:25:00Z"), codigoTransacao: "FAKE-seed-0006" },
+    dataAceite: ISODate("2026-04-22T13:25:00-03:00"), codigoTransacao: "FAKE-seed-0006" },
   { _id: C[7], idOferta: O[7]._id.toHexString(), cpfAceitante: U.carla, statusPagamento: "RECUSADO",
-    dataAceite: ISODate("2026-05-03T09:00:00Z"), motivoRecusa: "Pagamento recusado pelo gateway de testes." },
+    dataAceite: ISODate("2026-05-03T09:00:00-03:00"), motivoRecusa: "Pagamento recusado pelo gateway de testes." },
   { _id: C[11], idOferta: O[11]._id.toHexString(), cpfAceitante: U.carla, statusPagamento: "PAGO",
-    dataAceite: ISODate("2026-05-15T18:10:00Z"), codigoTransacao: "TROCA-" + P.aceita.toHexString() }
+    dataAceite: ISODate("2026-05-15T18:10:00-03:00"), codigoTransacao: "TROCA-" + P.aceita.toHexString() }
 ]);
 
 /* =========================================================
@@ -470,13 +473,13 @@ const avaliacao = (avaliador, avaliado, c, nota, comentario, data) => ({
 });
 
 db.avaliacoes.insertMany([
-  avaliacao(U.diego, U.ana,    C[4],  "5.0", "Chegou rápido e bem embalado.",        "2026-03-09T10:00:00Z"),
-  avaliacao(U.ana,   U.diego,  C[4],  "4.5", "Pagamento imediato, recomendo.",       "2026-03-09T12:00:00Z"),
-  avaliacao(U.bruno, U.elisa,  C[5],  "4.0", "Tudo certo, só demorou um pouco.",     "2026-04-15T18:00:00Z"),
-  avaliacao(U.elisa, U.bruno,  C[5],  "5.0", "Comprador excelente.",                 "2026-04-16T09:30:00Z"),
-  avaliacao(U.ana,   U.carla,  C[6],  "3.5", "Uma figurinha veio com marca de uso.", "2026-04-28T21:00:00Z"),
-  avaliacao(U.carla, U.felipe, C[11], "4.5", "Troca justa e rápida.",                "2026-05-18T14:00:00Z"),
-  avaliacao(U.felipe, U.carla, C[11], "4.0", "Boa troca.",                           "2026-05-19T08:45:00Z")
+  avaliacao(U.diego, U.ana,    C[4],  "5.0", "Chegou rápido e bem embalado.",        "2026-03-09T10:00:00-03:00"),
+  avaliacao(U.ana,   U.diego,  C[4],  "4.5", "Pagamento imediato, recomendo.",       "2026-03-09T12:00:00-03:00"),
+  avaliacao(U.bruno, U.elisa,  C[5],  "4.0", "Tudo certo, só demorou um pouco.",     "2026-04-15T18:00:00-03:00"),
+  avaliacao(U.elisa, U.bruno,  C[5],  "5.0", "Comprador excelente.",                 "2026-04-16T09:30:00-03:00"),
+  avaliacao(U.ana,   U.carla,  C[6],  "3.5", "Uma figurinha veio com marca de uso.", "2026-04-28T21:00:00-03:00"),
+  avaliacao(U.carla, U.felipe, C[11], "4.5", "Troca justa e rápida.",                "2026-05-18T14:00:00-03:00"),
+  avaliacao(U.felipe, U.carla, C[11], "4.0", "Boa troca.",                           "2026-05-19T08:45:00-03:00")
 ]);
 
 /* =========================================================

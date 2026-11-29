@@ -252,10 +252,10 @@ null
   "status": "PENDENTE",
   "descricao": "Lote Argentina: Julián Álvarez x2 + Lautaro.",
   "dataCriacao": {
-    "$date": "2026-11-05T14:30:00Z"
+    "$date": "2026-11-05T17:30:00Z"
   },
   "prazoLimite": {
-    "$date": "2027-02-15T23:59:00Z"
+    "$date": "2027-02-16T02:59:00Z"
   },
   "valorDeMercado": {
     "$numberDecimal": "62.00"
@@ -311,10 +311,10 @@ null
   "status": "PENDENTE",
   "descricao": "Lamine Yamal por Messi ou Vini Jr.",
   "dataCriacao": {
-    "$date": "2026-11-15T13:45:00Z"
+    "$date": "2026-11-15T16:45:00Z"
   },
   "prazoLimite": {
-    "$date": "2027-03-15T23:59:00Z"
+    "$date": "2027-03-16T02:59:00Z"
   },
   "valorDeMercado": {
     "$numberDecimal": "46.00"
@@ -371,7 +371,7 @@ null
   "cpfAceitante": "32165498791",
   "statusPagamento": "PAGO",
   "dataAceite": {
-    "$date": "2026-03-05T17:40:00Z"
+    "$date": "2026-03-05T20:40:00Z"
   },
   "codigoTransacao": "FAKE-seed-0004"
 }
@@ -391,7 +391,7 @@ null
   },
   "comentario": "Chegou rápido e bem embalado.",
   "data": {
-    "$date": "2026-03-09T10:00:00Z"
+    "$date": "2026-03-09T13:00:00Z"
   }
 }
 ```
@@ -407,10 +407,10 @@ null
   "cpfSolicitante": "45612378955",
   "status": "ACEITA",
   "dataCriacao": {
-    "$date": "2026-05-12T15:00:00Z"
+    "$date": "2026-05-12T18:00:00Z"
   },
   "dataResposta": {
-    "$date": "2026-05-15T18:10:00Z"
+    "$date": "2026-05-15T21:10:00Z"
   },
   "itens": [
     {
