@@ -2,7 +2,7 @@
 
 Sistema web para negociação de figurinhas da Copa do Mundo FIFA 2026, permitindo que usuários criem anúncios de venda e troca, gerenciem seus álbuns, inventário, listas de desejos e realizem negociações entre si.
 
-O projeto foi desenvolvido utilizando arquitetura cliente-servidor, com backend em **Spring Boot** e frontend em **React**, utilizando **PostgreSQL** como banco de dados e **RabbitMQ** para processamento assíncrono de pagamentos.
+O projeto foi desenvolvido utilizando arquitetura cliente-servidor, com backend em **Spring Boot** e frontend em **React**, utilizando **MongoDB** como banco de dados (migrado do PostgreSQL; ver [relatório da migração](docs/relatorio/relatorio-migracao.md)) e **RabbitMQ** para processamento assíncrono de pagamentos.
 
 ---
 
@@ -13,10 +13,9 @@ O projeto foi desenvolvido utilizando arquitetura cliente-servidor, com backend 
 - Java 21
 - Spring Boot
 - Spring Web
-- Spring Data JPA
+- Spring Data MongoDB
 - Spring Security
-- Hibernate
-- PostgreSQL
+- MongoDB 7 (replica set)
 - RabbitMQ
 - Maven
 - Lombok
@@ -30,7 +29,8 @@ O projeto foi desenvolvido utilizando arquitetura cliente-servidor, com backend 
 
 ## Banco de dados
 
-- PostgreSQL
+- MongoDB 7 (local via Docker, produção no MongoDB Atlas)
+- mongosh (seed, verificação de integridade e buscas)
 
 ## Mensageria
 
@@ -94,7 +94,7 @@ Frontend (React)
         ▼
 Backend (Spring Boot)
         │
-        ├── PostgreSQL
+        ├── MongoDB (replica set rs0)
         │
         └── RabbitMQ
                 │
@@ -121,12 +121,20 @@ marketplace/
 │   └── vite.config.js
 │
 ├── database/
-│   ├── 01-types.sql
-│   ├── 02-tables.sql
-│   ├── 03-triggers.sql
-│   └── docs/
+│   ├── mongodb/
+│   │   ├── seed.js                  # dados de teste
+│   │   ├── verificar-integridade.js # substitui as FKs na conferência
+│   │   ├── buscas.js                # 8 buscas com SQL equivalente
+│   │   ├── exemplos/                # 1 documento por coleção
+│   │   └── resultados/              # saída das buscas
+│   ├── postgres-legado/             # modelo relacional antigo (referência)
+│   └── docs/                        # MER
 │
-├── docker-compose.yml
+├── docs/
+│   ├── DEPLOY.md
+│   └── relatorio/
+│
+├── compose.yaml
 ├── .env.example
 └── README.md
 ```
@@ -162,25 +170,21 @@ para
 Exemplo:
 
 ```env
-POSTGRES_DB=marketplace
-
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres
-
-RABBITMQ_DEFAULT_USER=guest
-RABBITMQ_DEFAULT_PASS=guest
-
-SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/marketplace
-SPRING_DATASOURCE_USERNAME=postgres
-SPRING_DATASOURCE_PASSWORD=postgres
+MONGODB_URI=mongodb://localhost:27017/marketplaceFigurinhas?replicaSet=rs0
 
 RABBITMQ_HOST=localhost
+RABBITMQ_USER=marketplace
+RABBITMQ_PASSWORD=senha
+RABBITMQ_VHOST=marketplace
 RABBITMQ_PORT=5672
+RABBITMQ_MANAGEMENT_PORT=15672
 ```
+
+Se `MONGODB_URI` não for definida, a aplicação usa `mongodb://localhost:27017/marketplaceFigurinhas?replicaSet=rs0`.
 
 ---
 
-## 3) Subir PostgreSQL e RabbitMQ
+## 3) Subir MongoDB e RabbitMQ
 
 ```bash
 docker compose up -d
@@ -188,13 +192,34 @@ docker compose up -d
 
 O Docker irá:
 
-- criar o banco PostgreSQL;
-- executar automaticamente os scripts SQL;
+- iniciar o MongoDB 7 como replica set `rs0` (necessário para transações) — o healthcheck executa o `rs.initiate` na primeira vez;
 - iniciar o RabbitMQ.
 
 ---
 
-## 4) Executar o backend
+## 4) Popular o banco (seed)
+
+```bash
+docker exec marketplace-mongo mongosh --quiet marketplaceFigurinhas /seed/seed.js
+docker exec marketplace-mongo mongosh --quiet marketplaceFigurinhas /seed/verificar-integridade.js
+```
+
+Ou, com o mongosh instalado na máquina: `mongosh "$MONGODB_URI" database/mongodb/seed.js`.
+
+O seed **apaga o banco** e cria 176 figurinhas, 6 usuários, posses, desejos, álbuns, ofertas
+(venda e troca), concretizações, avaliações e propostas de troca. Todos os usuários usam a
+senha `senha1234`: `ana@exemplo.com`, `bruno@exemplo.com`, `carla@exemplo.com`,
+`diego@exemplo.com`, `elisa@exemplo.com`, `felipe@exemplo.com`.
+
+As buscas de exemplo ficam em `database/mongodb/buscas.js`:
+
+```bash
+docker exec marketplace-mongo mongosh --quiet marketplaceFigurinhas /seed/buscas.js
+```
+
+---
+
+## 5) Executar o backend
 
 ```bash
 ./mvnw spring-boot:run
@@ -208,10 +233,10 @@ mvn spring-boot:run
 
 ---
 
-## 5) Executar o frontend
+## 6) Executar o frontend
 
 ```bash
-cd frontend
+cd marketplace-frontend
 
 npm install
 
@@ -220,22 +245,26 @@ npm run dev
 
 ---
 
+## 7) Testes
+
+```bash
+./mvnw test
+```
+
+Os testes de integração sobem um MongoDB descartável com Testcontainers (é preciso ter o Docker rodando).
+
+---
+
 # Banco de dados
 
-Na primeira execução, os scripts presentes em
+O banco é MongoDB, com as coleções `usuarios`, `figurinhas`, `posses`, `desejos`, `albuns`,
+`ofertas`, `concretizacoes`, `avaliacoes` e `propostas_troca`. As decisões de modelagem
+(o que foi embutido, o que ficou referenciado e por quê) estão no
+[relatório da migração](docs/relatorio/relatorio-migracao.md).
 
-```
-database/
-```
+O modelo relacional original (PostgreSQL) continua em `database/postgres-legado/` e o MER em `database/docs/`.
 
-são executados automaticamente na seguinte ordem:
-
-```
-01-types.sql
-02-tables.sql
-03-triggers.sql
-04-inserts.sql
-```
+O deploy (MongoDB Atlas + Render) está descrito em [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ---
 
@@ -271,17 +300,16 @@ http://localhost:15672
 
 O sistema possui como principais entidades:
 
-- Usuário
-- Figurinha
-- Inventário
-- Álbum
-- Oferta
-- Venda
-- Troca
-- Item Ofertado
-- Item Solicitado
-- Concretização
-- Avaliação
+- Usuário (`usuarios`, com endereço embutido)
+- Figurinha (`figurinhas`)
+- Inventário (`posses`)
+- Lista de desejos (`desejos`)
+- Álbum (`albuns`, com figurinhas coladas embutidas)
+- Oferta / Venda / Troca (`ofertas`, discriminadas por `tipo`)
+- Item Ofertado e Item Solicitado (embutidos em `ofertas`)
+- Concretização (`concretizacoes`)
+- Avaliação (`avaliacoes`)
+- Proposta de Troca (`propostas_troca`)
 
 ---
 
@@ -349,4 +377,4 @@ Lucas Rizzi
 
 UNESP – Universidade Estadual Paulista
 
-Projeto desenvolvido para a disciplina de Banco de Dados.
+Projeto desenvolvido para a disciplina de Banco de Dados (Parte 2: migração para MongoDB).
