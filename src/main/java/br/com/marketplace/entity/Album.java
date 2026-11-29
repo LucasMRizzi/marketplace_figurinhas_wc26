@@ -1,22 +1,28 @@
 package br.com.marketplace.entity;
 
+import br.com.marketplace.entity.enums.TipoFigurinha;
 import br.com.marketplace.entity.id.AlbumId;
-import jakarta.persistence.*;
+import br.com.marketplace.entity.id.FigurinhaId;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Coleção "albuns" (tabelas Album + Figurinhas_Coladas).
+ *
+ * As figurinhas coladas só existem dentro de um álbum e sempre são lidas
+ * junto com ele, por isso ficam embutidas no array figurinhasColadas.
+ */
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Entity
-@Table(name = "album")
+@Document(collection = "albuns")
 public class Album {
 
     private static final BigDecimal COMPLETUDE_MINIMA =
@@ -31,43 +37,27 @@ public class Album {
      * =========================================================
      */
 
-    @EmbeddedId
+    /** _id composto {nome, usuario}. */
+    @Id
     private AlbumId id;
 
-    @Column(
-            name = "completude",
-            nullable = false,
-            precision = 5,
-            scale = 2
-    )
     private BigDecimal completude;
 
-    /**
-     * =========================================================
-     * Chaves Estrangeiras
-     * =========================================================
-     */
-
-    @MapsId("usuario")
-    @ManyToOne(
-            fetch = FetchType.LAZY,
-            optional = false
-    )
-    @JoinColumn(
-            name = "usuario",
-            referencedColumnName = "cpf",
-            nullable = false
-    )
-    private Usuario usuario;
+    private List<FiguraColada> figurinhasColadas = new ArrayList<>();
 
     /**
-     * =========================================================
-     * Relações
-     * =========================================================
+     * Figurinha colada embutida no álbum (antiga tabela Figurinhas_Coladas).
      */
+    public record FiguraColada(String codigo, TipoFigurinha tipo) {
 
-    @OneToMany(mappedBy = "album")
-    private List<FigurinhaColada> figurinhasColadas = new ArrayList<>();
+        public static FiguraColada de(FigurinhaId id) {
+            return new FiguraColada(id.getCodigo(), id.getTipo());
+        }
+
+        public FigurinhaId toFigurinhaId() {
+            return new FigurinhaId(codigo, tipo);
+        }
+    }
 
     /**
      * =========================================================
@@ -77,11 +67,11 @@ public class Album {
 
     public Album(
             String nome,
-            Usuario usuario
+            String cpfUsuario
     ) {
         validarNome(nome);
 
-        if(usuario == null){
+        if(cpfUsuario == null || cpfUsuario.isBlank()){
             throw new IllegalArgumentException(
                     "O usuário é obrigatório."
             );
@@ -89,11 +79,43 @@ public class Album {
 
         this.id = new AlbumId(
                 nome.trim(),
-                usuario.getCpf()
+                cpfUsuario
         );
 
-        this.usuario = usuario;
         this.completude = BigDecimal.ZERO;
+    }
+
+    public void colar(FigurinhaId figurinhaId) {
+        if (figurinhaId == null) {
+            throw new IllegalArgumentException(
+                    "A figurinha é obrigatória."
+            );
+        }
+
+        if (estaColada(figurinhaId)) {
+            throw new IllegalStateException(
+                    "Essa figurinha já está colada no álbum."
+            );
+        }
+
+        figurinhasColadas.add(FiguraColada.de(figurinhaId));
+    }
+
+    public boolean descolar(FigurinhaId figurinhaId) {
+        return figurinhasColadas.removeIf(colada ->
+                colada.toFigurinhaId().equals(figurinhaId)
+        );
+    }
+
+    public boolean estaColada(FigurinhaId figurinhaId) {
+        return figurinhasColadas.stream()
+                .anyMatch(colada ->
+                        colada.toFigurinhaId().equals(figurinhaId)
+                );
+    }
+
+    public int getTotalColadas() {
+        return figurinhasColadas.size();
     }
 
     public void atualizarCompletude(

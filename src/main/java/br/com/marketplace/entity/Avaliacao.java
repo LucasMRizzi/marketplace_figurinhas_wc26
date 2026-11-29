@@ -1,18 +1,25 @@
 package br.com.marketplace.entity;
 
 import br.com.marketplace.entity.id.AvaliacaoId;
-import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "avaliacao")
+/**
+ * Coleção "avaliacoes".
+ *
+ * Mantida separada para permitir a agregação da média por avaliado
+ * (antigo trigger trg_atualizar_media_avaliacao_usuario).
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Document(collection = "avaliacoes")
 public class Avaliacao {
 
     /**
@@ -21,56 +28,15 @@ public class Avaliacao {
      * =========================================================
      */
 
-    @EmbeddedId
+    /** _id composto {cpfAvaliador, cpfAvaliado, idConcretizacao}. */
+    @Id
     private AvaliacaoId id;
 
-    @Column(
-            name = "nota",
-            nullable = false,
-            precision = 3,
-            scale = 2
-    )
     private BigDecimal nota;
 
-    @Column(name = "comentario", length = 150)
     private String comentario;
 
-    @Column(name = "data", nullable = false)
     private LocalDateTime data;
-
-    /**
-     * =========================================================
-     * Chaves Estrangeiras
-     * =========================================================
-     */
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @MapsId("cpfAvaliador")
-    @JoinColumn(
-            name = "usuario_avaliador",
-            referencedColumnName = "cpf",
-            nullable = false
-    )
-    private Usuario usuarioAvaliador;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @MapsId("cpfAvaliado")
-    @JoinColumn(
-            name = "usuario_avaliado",
-            referencedColumnName = "cpf",
-            nullable = false
-    )
-    private Usuario usuarioAvaliado;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @MapsId("idConcretizacao")
-    @JoinColumn(
-            name = "id_concretizacao",
-            referencedColumnName = "id_concretizacao",
-            nullable = false
-    )
-    private Concretizacao concretizacao;
-
 
     /**
      * =========================================================
@@ -79,16 +45,18 @@ public class Avaliacao {
      */
 
     public Avaliacao(
-            Usuario usuarioAvaliador,
-            Usuario usuarioAvaliado,
+            String cpfAvaliador,
+            String cpfAvaliado,
             Concretizacao concretizacao,
+            String cpfProponente,
             BigDecimal nota,
             String comentario
     ) {
         validarParticipantes(
-                usuarioAvaliador,
-                usuarioAvaliado,
-                concretizacao
+                cpfAvaliador,
+                cpfAvaliado,
+                concretizacao,
+                cpfProponente
         );
 
         validarNota(nota);
@@ -101,14 +69,11 @@ public class Avaliacao {
         }
 
         this.id = new AvaliacaoId(
-                usuarioAvaliador.getCpf(),
-                usuarioAvaliado.getCpf(),
+                cpfAvaliador,
+                cpfAvaliado,
                 concretizacao.getIdConcretizacao()
         );
 
-        this.usuarioAvaliador = usuarioAvaliador;
-        this.usuarioAvaliado = usuarioAvaliado;
-        this.concretizacao = concretizacao;
         this.nota = nota;
         this.comentario = comentario;
         this.data = LocalDateTime.now();
@@ -123,6 +88,18 @@ public class Avaliacao {
 
         this.nota = novaNota;
         this.comentario = novoComentario;
+    }
+
+    public String getCpfAvaliador() {
+        return id.getCpfAvaliador();
+    }
+
+    public String getCpfAvaliado() {
+        return id.getCpfAvaliado();
+    }
+
+    public String getIdConcretizacao() {
+        return id.getIdConcretizacao();
     }
 
     /**
@@ -152,10 +129,14 @@ public class Avaliacao {
         }
     }
 
+    /**
+     * Antigos triggers trg_impedir_autoavaliacao e trg_validar_usuarios_avaliacao.
+     */
     private void validarParticipantes(
-            Usuario avaliador,
-            Usuario avaliado,
-            Concretizacao concretizacao
+            String avaliador,
+            String avaliado,
+            Concretizacao concretizacao,
+            String proponente
     ) {
         if (avaliador == null || avaliado == null) {
             throw new IllegalArgumentException(
@@ -169,26 +150,21 @@ public class Avaliacao {
             );
         }
 
-        if (avaliador.getCpf().equals(avaliado.getCpf())) {
+        if (avaliador.equals(avaliado)) {
             throw new IllegalArgumentException(
                     "Um usuário não pode avaliar a si mesmo."
             );
         }
 
-
-        Usuario proponente = concretizacao.getUsuarioProponente();
-
-        Usuario aceitante = concretizacao.getAceitante();
+        String aceitante = concretizacao.getCpfAceitante();
 
         boolean proponenteAvaliaAceitante =
-                avaliador.getCpf().equals(proponente.getCpf())
-                        && avaliado.getCpf()
-                        .equals(aceitante.getCpf());
+                avaliador.equals(proponente)
+                        && avaliado.equals(aceitante);
 
         boolean aceitanteAvaliaProponente =
-                avaliador.getCpf().equals(aceitante.getCpf())
-                        && avaliado.getCpf()
-                        .equals(proponente.getCpf());
+                avaliador.equals(aceitante)
+                        && avaliado.equals(proponente);
 
         if (!proponenteAvaliaAceitante
                 && !aceitanteAvaliaProponente) {

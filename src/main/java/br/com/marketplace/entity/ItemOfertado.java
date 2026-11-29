@@ -1,17 +1,20 @@
 package br.com.marketplace.entity;
 
 import br.com.marketplace.entity.enums.Condicao;
-import jakarta.persistence.*;
+import br.com.marketplace.entity.id.FigurinhaId;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import org.bson.types.ObjectId;
 
 import java.math.BigDecimal;
 
-@Entity
-@Table(name = "item_ofertado")
+/**
+ * Subdocumento embutido em "ofertas.itensOfertados" (antiga tabela Item_Ofertado).
+ *
+ * Guarda um snapshot da figurinha (código, tipo, nome e valor unitário) para que
+ * a leitura da oferta não dependa de joins com "posses" e "figurinhas".
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ItemOfertado {
@@ -22,56 +25,23 @@ public class ItemOfertado {
      * =========================================================
      */
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_item")
-    private Integer idItem;
+    private String idItem;
 
-    @Column(name = "foto", length = 255)
-    private String foto;
+    /** Referência para "posses". */
+    private String idPosse;
 
-    @Column(
-            name = "quantidade_ofertada",
-            nullable = false
-    )
+    /** Snapshot da figurinha. */
+    private FigurinhaId figurinha;
+
+    private String nomeFigurinha;
+
+    private BigDecimal valorUnitario;
+
     private Integer quantidadeOfertada;
 
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(
-            name = "condicao",
-            nullable = false,
-            columnDefinition = "condicao"
-    )
     private Condicao condicao;
 
-    /**
-     * =========================================================
-     * Chaves Estrangeiras
-     * =========================================================
-     */
-
-    /**
-     * Chave para tabela oferta
-     */
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(
-            name = "id_oferta",
-            referencedColumnName = "id_oferta",
-            nullable = false
-    )
-    private Oferta oferta;
-
-    /**
-     * Chave para tabela possui_figurinha
-     */
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(
-            name = "id_posse",
-            referencedColumnName = "id_posse",
-            nullable = false
-    )
-    private PosseFigurinha posseFigurinha;
+    private String foto;
 
     /**
      * =========================================================
@@ -80,30 +50,36 @@ public class ItemOfertado {
      */
 
     public ItemOfertado(
-            Oferta oferta,
-            PosseFigurinha posseFigurinha,
+            PosseFigurinha posse,
+            Figurinha figurinha,
             Integer quantidadeOfertada,
             Condicao condicao,
             String foto
     ) {
-        validarOferta(oferta);
-        validarPosse(posseFigurinha);
-        validarQuantidade(quantidadeOfertada, posseFigurinha);
+        validarPosse(posse);
+        validarFigurinha(posse, figurinha);
+        validarQuantidade(quantidadeOfertada, posse);
         validarCondicao(condicao);
+        validarFoto(foto);
 
-        this.oferta = oferta;
-        this.posseFigurinha = posseFigurinha;
+        this.idItem = new ObjectId().toHexString();
+        this.idPosse = posse.getIdPosse();
+        this.figurinha = figurinha.getId();
+        this.nomeFigurinha = figurinha.getNome();
+        this.valorUnitario = figurinha.getValorDeMercado();
         this.quantidadeOfertada = quantidadeOfertada;
         this.condicao = condicao;
         this.foto = foto;
     }
 
     public void atualizar(
+            PosseFigurinha posse,
             Integer quantidadeOfertada,
             Condicao condicao,
             String foto
     ) {
-        validarQuantidade(quantidadeOfertada, this.posseFigurinha);
+        validarPosse(posse);
+        validarQuantidade(quantidadeOfertada, posse);
         validarCondicao(condicao);
         validarFoto(foto);
 
@@ -112,28 +88,16 @@ public class ItemOfertado {
         this.foto = foto;
     }
 
-    public Integer getIdOferta(){
-        return this.oferta.getIdOferta();
-    }
-
-    public Integer getIdPosse(){
-        return this.posseFigurinha.getIdPosse();
-    }
-
-    public String getNomeFigurinha(){
-        return this.posseFigurinha.getNomeFigurinha();
-    }
-
     public BigDecimal calcularValorDeMercado() {
-        BigDecimal valorUnitario =
-                posseFigurinha
-                        .getFigurinha()
-                        .getValorDeMercado();
+        BigDecimal unitario = valorUnitario == null
+                ? BigDecimal.ZERO
+                : valorUnitario;
 
-        return valorUnitario.multiply(
+        return unitario.multiply(
                 BigDecimal.valueOf(quantidadeOfertada)
         );
     }
+
     /**
      * =========================================================
      * Métodos auxiliares
@@ -148,14 +112,6 @@ public class ItemOfertado {
         }
     }
 
-    private void validarOferta(Oferta oferta){
-        if (oferta == null) {
-            throw new IllegalArgumentException(
-                    "A oferta é obrigatória."
-            );
-        }
-    }
-
     private void validarPosse(PosseFigurinha posseFigurinha){
         if (posseFigurinha == null) {
             throw new IllegalArgumentException(
@@ -164,6 +120,21 @@ public class ItemOfertado {
         }
     }
 
+    private void validarFigurinha(PosseFigurinha posse, Figurinha figurinha) {
+        if (figurinha == null) {
+            throw new IllegalArgumentException(
+                    "A figurinha é obrigatória."
+            );
+        }
+
+        if (!figurinha.getId().equals(posse.getFigurinhaId())) {
+            throw new IllegalArgumentException(
+                    "A figurinha não corresponde à posse informada."
+            );
+        }
+    }
+
+    /** Antigo trigger trg_validar_quantidade_item_ofertado. */
     private void validarQuantidade(Integer quantidadeOfertada, PosseFigurinha posseFigurinha){
         if (quantidadeOfertada == null || quantidadeOfertada <= 0) {
             throw new IllegalArgumentException(

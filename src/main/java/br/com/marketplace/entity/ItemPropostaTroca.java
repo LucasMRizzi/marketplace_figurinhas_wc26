@@ -1,46 +1,43 @@
 package br.com.marketplace.entity;
 
 import br.com.marketplace.entity.enums.Condicao;
-import jakarta.persistence.*;
+import br.com.marketplace.entity.id.FigurinhaId;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import org.bson.types.ObjectId;
 
-@Entity
-@Table(name = "item_proposta_troca")
+import java.math.BigDecimal;
+
+/**
+ * Subdocumento embutido em "propostas_troca.itens" (antiga tabela Item_Proposta_Troca).
+ * Guarda snapshot da figurinha, como em ItemOfertado.
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ItemPropostaTroca {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_item_proposta")
-    private Integer idItemProposta;
 
-    @Column(name = "quantidade", nullable = false)
+    private String idItemProposta;
+
+    /** Referência para "posses". */
+    private String idPosse;
+
+    private FigurinhaId figurinha;
+
+    private String nomeFigurinha;
+
+    private BigDecimal valorUnitario;
+
     private Integer quantidade;
 
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "condicao", nullable = false, columnDefinition = "condicao")
     private Condicao condicao;
 
-    @Column(name = "foto", length = 255)
     private String foto;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_proposta", nullable = false)
-    private PropostaTroca proposta;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_posse", nullable = false)
-    private PosseFigurinha posse;
-
-    public ItemPropostaTroca(PropostaTroca proposta, PosseFigurinha posse,
+    public ItemPropostaTroca(PosseFigurinha posse, Figurinha figurinha,
                              Integer quantidade, Condicao condicao, String foto) {
-        if (proposta == null || posse == null || condicao == null) {
-            throw new IllegalArgumentException("Proposta, posse e condição são obrigatórias.");
+        if (posse == null || figurinha == null || condicao == null) {
+            throw new IllegalArgumentException("Posse, figurinha e condição são obrigatórias.");
         }
         if (quantidade == null || quantidade <= 0 || quantidade > posse.getQuantidade()) {
             throw new IllegalArgumentException("A quantidade proposta é inválida.");
@@ -48,10 +45,18 @@ public class ItemPropostaTroca {
         if (foto != null && foto.length() > 255) {
             throw new IllegalArgumentException("A foto deve possuir no máximo 255 caracteres.");
         }
-        this.proposta = proposta;
-        this.posse = posse;
+        this.idItemProposta = new ObjectId().toHexString();
+        this.idPosse = posse.getIdPosse();
+        this.figurinha = figurinha.getId();
+        this.nomeFigurinha = figurinha.getNome();
+        this.valorUnitario = figurinha.getValorDeMercado();
         this.quantidade = quantidade;
         this.condicao = condicao;
         this.foto = foto;
+    }
+
+    public BigDecimal calcularValorTotal() {
+        BigDecimal unitario = valorUnitario == null ? BigDecimal.ZERO : valorUnitario;
+        return unitario.multiply(BigDecimal.valueOf(quantidade));
     }
 }

@@ -1,16 +1,27 @@
 package br.com.marketplace.entity;
 
-import jakarta.persistence.*;
+import br.com.marketplace.entity.id.FigurinhaId;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Coleção "posses" (antiga tabela Possui_Figurinha).
+ *
+ * Referencia o usuário (cpf) e a figurinha ({codigo, tipo}) por id simples.
+ * O índice único composto substitui a constraint uq_possui_figurinha.
+ */
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Entity
-@Table(name = "possui_figurinha")
+@Document(collection = "posses")
+@CompoundIndex(
+        name = "uq_posse_usuario_figurinha",
+        def = "{'cpfUsuario': 1, 'figurinhaId': 1}",
+        unique = true
+)
 public class PosseFigurinha {
 
     /**
@@ -20,41 +31,13 @@ public class PosseFigurinha {
      */
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_posse")
-    private Integer idPosse;
+    private String idPosse;
 
-    @Column(name = "quantidade", nullable = false)
+    private String cpfUsuario;
+
+    private FigurinhaId figurinhaId;
+
     private Integer quantidade;
-
-    /**
-     * =========================================================
-     * Chaves Estrangeiras
-     * =========================================================
-     */
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(
-            name = "usuario",
-            referencedColumnName = "cpf",
-            nullable = false
-    )
-    private Usuario usuario;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumns({
-            @JoinColumn(
-                    name = "codigo_da_figurinha",
-                    referencedColumnName = "codigo",
-                    nullable = false
-            ),
-            @JoinColumn(
-                    name = "tipo_da_figurinha",
-                    referencedColumnName = "tipo",
-                    nullable = false
-            )
-    })
-    private Figurinha figurinha;
 
     /**
      * =========================================================
@@ -63,13 +46,31 @@ public class PosseFigurinha {
      */
 
     public PosseFigurinha(
-            Usuario usuario,
-            Figurinha figurinha,
+            String cpfUsuario,
+            FigurinhaId figurinhaId,
             Integer quantidade
     ) {
-        this.usuario = usuario;
-        this.figurinha = figurinha;
-        alterarQuantidade(quantidade);
+        if (cpfUsuario == null || cpfUsuario.isBlank()) {
+            throw new IllegalArgumentException(
+                    "O usuário é obrigatório."
+            );
+        }
+
+        if (figurinhaId == null) {
+            throw new IllegalArgumentException(
+                    "A figurinha é obrigatória."
+            );
+        }
+
+        if (quantidade == null || quantidade <= 0) {
+            throw new IllegalArgumentException(
+                    "A quantidade deve ser maior que zero."
+            );
+        }
+
+        this.cpfUsuario = cpfUsuario;
+        this.figurinhaId = figurinhaId;
+        this.quantidade = quantidade;
     }
 
     public void adicionarQuantidade(int quantidade){
@@ -91,8 +92,8 @@ public class PosseFigurinha {
         this.quantidade = quantidade;
     }
 
-    public String getNomeFigurinha(){
-        return this.figurinha.getNome();
+    public boolean pertenceA(String cpf) {
+        return cpfUsuario.equals(cpf);
     }
 
     /**

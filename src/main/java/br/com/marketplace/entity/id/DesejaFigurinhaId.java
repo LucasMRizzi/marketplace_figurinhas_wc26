@@ -1,44 +1,28 @@
 package br.com.marketplace.entity.id;
 
 import br.com.marketplace.entity.enums.TipoFigurinha;
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import lombok.*;
 
 import java.io.Serializable;
 
-@Embeddable
+/**
+ * Chave natural do desejo: {usuario, codigo, tipo}.
+ * O _id composto garante a unicidade que antes era a PK da tabela.
+ */
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode
+@ToString
 public class DesejaFigurinhaId implements Serializable {
 
-    @Column(
-            name = "codigo_da_figurinha",
-            nullable = false,
-            length = 6
-    )
-    private String codigoFigurinha;
+    private String usuario;
 
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(
-            name = "tipo_da_figurinha",
-            nullable = false,
-            columnDefinition = "tipo_figurinha"
-    )
-    private TipoFigurinha tipoFigurinha;
+    private String codigo;
 
+    private TipoFigurinha tipo;
 
-    @Column(
-            name = "usuario",
-            nullable = false,
-            length = 14
-    )
-    private String usuarioId;
+    public FigurinhaId getFigurinhaId() {
+        return new FigurinhaId(codigo, tipo);
+    }
 }

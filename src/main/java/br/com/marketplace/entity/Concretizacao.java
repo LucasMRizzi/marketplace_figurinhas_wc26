@@ -1,21 +1,25 @@
 package br.com.marketplace.entity;
 
 import br.com.marketplace.entity.enums.StatusPagamento;
-import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
-@Entity
-@Table(name = "concretizacao")
+/**
+ * Coleção "concretizacoes".
+ *
+ * Relação 1:1 com a oferta (índice único em idOferta, antiga uq_concretizacao_oferta),
+ * mantida em coleção própria porque tem ciclo de vida independente
+ * (pagamento assíncrono) e é referenciada pelas avaliações.
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Document(collection = "concretizacoes")
 public class Concretizacao {
 
     /**
@@ -25,63 +29,23 @@ public class Concretizacao {
      */
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_concretizacao")
-    private Integer idConcretizacao;
+    private String idConcretizacao;
 
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(
-            name = "status_do_pagamento",
-            nullable = false,
-            columnDefinition = "status_pagamento"
-    )
+    /** Referência para "ofertas". */
+    @Indexed(unique = true)
+    private String idOferta;
+
+    /** Referência para "usuarios" (cpf). */
+    @Indexed
+    private String cpfAceitante;
+
     private StatusPagamento statusPagamento;
 
-    @Column(name = "data_do_aceite", nullable = false)
     private LocalDateTime dataAceite;
 
-    @Column(name = "codigo_transacao", length = 100)
     private String codigoTransacao;
 
-    @Column(name = "motivo_recusa", length = 255)
     private String motivoRecusa;
-
-    /**
-     * =========================================================
-     * Chaves Estrangeiras
-     * =========================================================
-     */
-
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(
-            name = "id_oferta",
-            referencedColumnName = "id_oferta",
-            nullable = false,
-            unique = true
-    )
-    private Oferta oferta;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(
-            name = "aceitante",
-            referencedColumnName = "cpf",
-            nullable = false
-    )
-    private Usuario aceitante;
-
-    /**
-     * =========================================================
-     * Relações
-     * =========================================================
-     */
-
-    @OneToMany(
-            mappedBy = "concretizacao",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
-    private List<Avaliacao> avaliacoes = new ArrayList<>();
 
     /**
      * =========================================================
@@ -89,9 +53,13 @@ public class Concretizacao {
      * =========================================================
      */
 
+    /**
+     * Mantém as regras dos antigos triggers trg_validar_aceitante_concretizacao
+     * e trg_validar_status_oferta_concretizacao.
+     */
     public Concretizacao(
             Oferta oferta,
-            Usuario aceitante
+            String cpfAceitante
     ) {
         if (oferta == null) {
             throw new IllegalArgumentException(
@@ -99,7 +67,7 @@ public class Concretizacao {
             );
         }
 
-        if (aceitante == null) {
+        if (cpfAceitante == null || cpfAceitante.isBlank()) {
             throw new IllegalArgumentException(
                     "O usuário aceitante é obrigatório."
             );
@@ -111,16 +79,14 @@ public class Concretizacao {
             );
         }
 
-        if (oferta.getUsuarioProponente()
-                .getCpf()
-                .equals(aceitante.getCpf())) {
+        if (oferta.getCpfProponente().equals(cpfAceitante)) {
             throw new IllegalArgumentException(
                     "O usuário não pode aceitar a própria oferta."
             );
         }
 
-        this.oferta = oferta;
-        this.aceitante = aceitante;
+        this.idOferta = oferta.getIdOferta();
+        this.cpfAceitante = cpfAceitante;
         this.statusPagamento = StatusPagamento.PENDENTE;
         this.dataAceite = LocalDateTime.now();
     }
@@ -189,7 +155,4 @@ public class Concretizacao {
         this.motivoRecusa = motivo;
     }
 
-    public Usuario getUsuarioProponente(){
-        return oferta.getUsuarioProponente();
-    }
 }

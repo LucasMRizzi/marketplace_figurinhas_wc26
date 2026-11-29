@@ -1,24 +1,20 @@
 package br.com.marketplace.entity.id;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.io.Serializable;
 
-@Embeddable
+/**
+ * Chave natural do álbum: {nome, usuario}.
+ */
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode
+@ToString
 public class AlbumId implements Serializable {
 
-    @Column(name = "nome", nullable = false, length = 100)
     private String nome;
 
-    @Column(name = "usuario", nullable = false, length = 14)
     private String usuario;
 }

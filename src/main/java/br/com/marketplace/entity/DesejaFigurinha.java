@@ -1,73 +1,47 @@
 package br.com.marketplace.entity;
 
 import br.com.marketplace.entity.id.DesejaFigurinhaId;
-import jakarta.persistence.*;
+import br.com.marketplace.entity.id.FigurinhaId;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Coleção "desejos" (antiga tabela Deseja_Figurinha, relação N:N).
+ * O documento é composto apenas pela chave {usuario, codigo, tipo}.
+ */
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Entity
-@Table(name = "deseja_figurinha")
+@Document(collection = "desejos")
 public class DesejaFigurinha {
 
-    /**
-     * =========================================================
-     * Variáveis
-     * =========================================================
-     */
-
-    @EmbeddedId
+    @Id
     private DesejaFigurinhaId id;
 
-    /**
-     * =========================================================
-     * Chaves Estrangeiras
-     * =========================================================
-     */
-
-    @MapsId("figurinhaId")
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumns({
-            @JoinColumn(
-                    name = "codigo_da_figurinha",
-                    referencedColumnName = "codigo"
-            ),
-            @JoinColumn(
-                    name = "tipo_da_figurinha",
-                    referencedColumnName = "tipo"
-            )
-    })
-    private Figurinha figurinha;
-
-    @MapsId("usuarioId")
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(
-            name = "usuario",
-            referencedColumnName = "cpf"
-    )
-    private Usuario usuario;
-
-    /**
-     * =========================================================
-     * Métodos
-     * =========================================================
-     */
-
     public DesejaFigurinha(
-            Usuario usuario,
-            Figurinha figurinha
+            String cpfUsuario,
+            FigurinhaId figurinhaId
     ) {
-        this.usuario = usuario;
-        this.figurinha = figurinha;
+        if (cpfUsuario == null || figurinhaId == null) {
+            throw new IllegalArgumentException(
+                    "Usuário e figurinha são obrigatórios."
+            );
+        }
 
         this.id = new DesejaFigurinhaId(
-                figurinha.getCodigo(),
-                figurinha.getTipo(),
-                usuario.getCpf()
+                cpfUsuario,
+                figurinhaId.getCodigo(),
+                figurinhaId.getTipo()
         );
+    }
+
+    public String getCpfUsuario() {
+        return id.getUsuario();
+    }
+
+    public FigurinhaId getFigurinhaId() {
+        return id.getFigurinhaId();
     }
 }

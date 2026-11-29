@@ -1,21 +1,20 @@
 package br.com.marketplace.entity;
 
-import jakarta.persistence.*;
 import lombok.AccessLevel;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
 
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Entity
-@Table(name = "usuario")
+@Document(collection = "usuarios")
 public class Usuario {
 
     /**
@@ -25,55 +24,23 @@ public class Usuario {
      */
 
     @Id
-    @Column(name = "cpf", length = 14)
     private String cpf;
 
-    @Column(name = "nome", nullable = false, length = 100)
     private String nome;
 
-    @Column(name = "email", nullable = false, length = 100)
+    @Indexed(unique = true)
     private String email;
 
-    @Column(name = "telefone", nullable = false, length = 15)
     private String telefone;
 
-    @Column(
-            name = "saldo",
-            nullable = false,
-            precision = 10,
-            scale = 2
-    )
     private BigDecimal saldo;
 
-    @Column(
-            name = "avaliacao_media",
-            nullable = false,
-            precision = 3,
-            scale = 2
-    )
     private BigDecimal avaliacaoMedia;
 
-    @Embedded
+    /** Subdocumento embutido. */
     private Endereco endereco;
 
-    @Column(
-            name = "senha",
-            nullable = false,
-            length = 100
-    )
     private String senha;
-
-    /**
-     * =========================================================
-     * Relações
-     * =========================================================
-     */
-
-    @OneToMany(mappedBy = "usuario")
-    private List<PosseFigurinha> posses = new ArrayList<>();
-
-    @OneToMany(mappedBy = "usuario")
-    private List<Album> albuns = new ArrayList<>();
 
     /**
      * =========================================================

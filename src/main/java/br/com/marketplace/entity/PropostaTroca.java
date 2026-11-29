@@ -2,58 +2,61 @@ package br.com.marketplace.entity;
 
 import br.com.marketplace.entity.enums.StatusPropostaTroca;
 import br.com.marketplace.exception.RegraDeNegocioException;
-import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.CompoundIndexes;
+import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
-@Table(name = "proposta_troca")
+/**
+ * Coleção "propostas_troca" (tabelas Proposta_Troca + Item_Proposta_Troca).
+ * Os itens propostos ficam embutidos, pois só existem dentro da proposta.
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Document(collection = "propostas_troca")
+@CompoundIndexes({
+        @CompoundIndex(name = "idx_proposta_troca_oferta", def = "{'idOferta': 1, 'status': 1}"),
+        @CompoundIndex(name = "idx_proposta_troca_solicitante", def = "{'cpfSolicitante': 1, 'status': 1}")
+})
 public class PropostaTroca {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_proposta")
-    private Integer idProposta;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
+    @Id
+    private String idProposta;
+
+    /** Referência para "ofertas". */
+    private String idOferta;
+
+    /** Referência para "usuarios" (cpf). */
+    private String cpfSolicitante;
+
     private StatusPropostaTroca status;
 
-    @Column(name = "data_criacao", nullable = false)
     private LocalDateTime dataCriacao;
 
-    @Column(name = "data_resposta")
     private LocalDateTime dataResposta;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_oferta", nullable = false)
-    private Oferta oferta;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "solicitante", referencedColumnName = "cpf", nullable = false)
-    private Usuario solicitante;
-
-    @OneToMany(mappedBy = "proposta", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemPropostaTroca> itens = new ArrayList<>();
 
-    public PropostaTroca(Oferta oferta, Usuario solicitante) {
-        if (oferta == null || solicitante == null) {
+    public PropostaTroca(Oferta oferta, String cpfSolicitante) {
+        if (oferta == null || cpfSolicitante == null) {
             throw new IllegalArgumentException("A oferta e o solicitante são obrigatórios.");
         }
         if (!oferta.ehTroca() || !oferta.estaPendente()) {
             throw new RegraDeNegocioException("Apenas ofertas de troca disponíveis recebem propostas.");
         }
-        if (oferta.getUsuarioProponente().getCpf().equals(solicitante.getCpf())) {
+        if (oferta.getCpfProponente().equals(cpfSolicitante)) {
             throw new RegraDeNegocioException("Você não pode enviar uma proposta para a própria oferta.");
         }
-        this.oferta = oferta;
-        this.solicitante = solicitante;
+        this.idOferta = oferta.getIdOferta();
+        this.cpfSolicitante = cpfSolicitante;
         this.status = StatusPropostaTroca.PENDENTE;
         this.dataCriacao = LocalDateTime.now();
     }
@@ -61,6 +64,12 @@ public class PropostaTroca {
     public void adicionarItem(ItemPropostaTroca item) {
         if (item == null) throw new IllegalArgumentException("O item é obrigatório.");
         itens.add(item);
+    }
+
+    public BigDecimal calcularValorDeMercado() {
+        return itens.stream()
+                .map(ItemPropostaTroca::calcularValorTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public boolean estaPendente() { return status == StatusPropostaTroca.PENDENTE; }

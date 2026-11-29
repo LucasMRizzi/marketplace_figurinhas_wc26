@@ -1,6 +1,5 @@
 package br.com.marketplace.entity.enums;
 
-import jakarta.persistence.EnumeratedValue;
 
 public enum TipoFigurinha {
 

@@ -2,21 +2,19 @@ package br.com.marketplace.entity;
 
 import br.com.marketplace.entity.enums.TipoFigurinha;
 import br.com.marketplace.entity.id.FigurinhaId;
-import jakarta.persistence.*;
 import lombok.AccessLevel;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Entity
-@Table(name = "figurinha")
+@Document(collection = "figurinhas")
 public class Figurinha {
 
     /**
@@ -25,34 +23,13 @@ public class Figurinha {
      * =========================================================
      */
 
-    @EmbeddedId
+    /** _id composto {codigo, tipo}. */
+    @Id
     private FigurinhaId id;
 
-    @Column(name = "nome", nullable = false, length = 100)
     private String nome;
 
-    @Column(
-            name = "valor_de_mercado",
-            nullable = false,
-            precision = 10,
-            scale = 2
-    )
     private BigDecimal valorDeMercado;
-
-    /**
-     * =========================================================
-     * Relações
-     * =========================================================
-     */
-
-    @OneToMany(mappedBy = "figurinha")
-    private List<PosseFigurinha> posses = new ArrayList<>();
-
-    @OneToMany(mappedBy = "figurinha")
-    private List<DesejaFigurinha> desejos = new ArrayList<>();
-
-    @OneToMany(mappedBy = "figurinha")
-    private List<FigurinhaColada> coladas = new ArrayList<>();
 
     /**
      * =========================================================
