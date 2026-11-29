@@ -1,0 +1,74 @@
+[
+  {
+    "quantidade": 1,
+    "cpf": "12345678909",
+    "nome": "Ana Souza",
+    "mediaCalculada": {
+      "$numberDecimal": "5.00"
+    },
+    "avaliacaoMediaGravada": {
+      "$numberDecimal": "5.00"
+    },
+    "confere": true
+  },
+  {
+    "quantidade": 1,
+    "cpf": "98765432100",
+    "nome": "Bruno Lima",
+    "mediaCalculada": {
+      "$numberDecimal": "5.00"
+    },
+    "avaliacaoMediaGravada": {
+      "$numberDecimal": "5.00"
+    },
+    "confere": true
+  },
+  {
+    "quantidade": 1,
+    "cpf": "32165498791",
+    "nome": "Diego Rocha",
+    "mediaCalculada": {
+      "$numberDecimal": "4.50"
+    },
+    "avaliacaoMediaGravada": {
+      "$numberDecimal": "4.50"
+    },
+    "confere": true
+  },
+  {
+    "quantidade": 1,
+    "cpf": "15975348625",
+    "nome": "Felipe Alves",
+    "mediaCalculada": {
+      "$numberDecimal": "4.50"
+    },
+    "avaliacaoMediaGravada": {
+      "$numberDecimal": "4.50"
+    },
+    "confere": true
+  },
+  {
+    "quantidade": 1,
+    "cpf": "74185296355",
+    "nome": "Elisa Martins",
+    "mediaCalculada": {
+      "$numberDecimal": "4.00"
+    },
+    "avaliacaoMediaGravada": {
+      "$numberDecimal": "4.00"
+    },
+    "confere": true
+  },
+  {
+    "quantidade": 2,
+    "cpf": "45612378955",
+    "nome": "Carla Mendes",
+    "mediaCalculada": {
+      "$numberDecimal": "3.75"
+    },
+    "avaliacaoMediaGravada": {
+      "$numberDecimal": "3.75"
+    },
+    "confere": true
+  }
+]

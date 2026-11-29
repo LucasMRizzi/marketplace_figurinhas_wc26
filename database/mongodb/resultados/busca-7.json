@@ -1,0 +1,16 @@
+[
+  {
+    "vendas": 1,
+    "total": {
+      "$numberDecimal": "22.00"
+    },
+    "mes": "2026-03"
+  },
+  {
+    "vendas": 2,
+    "total": {
+      "$numberDecimal": "50.00"
+    },
+    "mes": "2026-04"
+  }
+]

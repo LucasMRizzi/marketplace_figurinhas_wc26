@@ -1,0 +1,62 @@
+[
+  {
+    "descricao": "Lote Argentina: Julián Álvarez x2 + Lautaro.",
+    "valorDeMercado": {
+      "$numberDecimal": "62.00"
+    },
+    "valorDaProposta": {
+      "$numberDecimal": "55.00"
+    },
+    "idOferta": "dd0000000000000000000002",
+    "vendedor": "Bruno Lima",
+    "cidade": "São Paulo",
+    "avaliacaoVendedor": {
+      "$numberDecimal": "5.00"
+    }
+  },
+  {
+    "descricao": "Neymar Legend Ouro, nunca colada.",
+    "valorDeMercado": {
+      "$numberDecimal": "65.00"
+    },
+    "valorDaProposta": {
+      "$numberDecimal": "70.00"
+    },
+    "idOferta": "dd0000000000000000000001",
+    "vendedor": "Ana Souza",
+    "cidade": "Rio Claro",
+    "avaliacaoVendedor": {
+      "$numberDecimal": "5.00"
+    }
+  },
+  {
+    "descricao": "Cristiano Ronaldo Legend Ouro.",
+    "valorDeMercado": {
+      "$numberDecimal": "85.00"
+    },
+    "valorDaProposta": {
+      "$numberDecimal": "95.00"
+    },
+    "idOferta": "dd0000000000000000000003",
+    "vendedor": "Carla Mendes",
+    "cidade": "Campinas",
+    "avaliacaoVendedor": {
+      "$numberDecimal": "3.75"
+    }
+  },
+  {
+    "descricao": "Haaland Legend Ouro, preço de colecionador.",
+    "valorDeMercado": {
+      "$numberDecimal": "68.00"
+    },
+    "valorDaProposta": {
+      "$numberDecimal": "1500.00"
+    },
+    "idOferta": "dd0000000000000000000007",
+    "vendedor": "Felipe Alves",
+    "cidade": "Limeira",
+    "avaliacaoVendedor": {
+      "$numberDecimal": "4.50"
+    }
+  }
+]

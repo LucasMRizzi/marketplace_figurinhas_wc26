@@ -1,0 +1,119 @@
+[
+  {
+    "figurinha": {
+      "codigo": "ARG09",
+      "tipo": "LEGEND_BRONZE"
+    },
+    "interessado": "Carla Mendes",
+    "dono": "Bruno Lima",
+    "quantidadeDoDono": 3
+  },
+  {
+    "figurinha": {
+      "codigo": "BRA10",
+      "tipo": "LEGEND_OURO"
+    },
+    "interessado": "Bruno Lima",
+    "dono": "Ana Souza",
+    "quantidadeDoDono": 2
+  },
+  {
+    "figurinha": {
+      "codigo": "BRA10",
+      "tipo": "LEGEND_OURO"
+    },
+    "interessado": "Diego Rocha",
+    "dono": "Ana Souza",
+    "quantidadeDoDono": 2
+  },
+  {
+    "figurinha": {
+      "codigo": "BRA10",
+      "tipo": "LEGEND_OURO"
+    },
+    "interessado": "Felipe Alves",
+    "dono": "Ana Souza",
+    "quantidadeDoDono": 2
+  },
+  {
+    "figurinha": {
+      "codigo": "ENG10",
+      "tipo": "LEGEND_PRATA"
+    },
+    "interessado": "Ana Souza",
+    "dono": "Diego Rocha",
+    "quantidadeDoDono": 2
+  },
+  {
+    "figurinha": {
+      "codigo": "ENG10",
+      "tipo": "LEGEND_PRATA"
+    },
+    "interessado": "Carla Mendes",
+    "dono": "Diego Rocha",
+    "quantidadeDoDono": 2
+  },
+  {
+    "figurinha": {
+      "codigo": "ESP08",
+      "tipo": "LEGEND_BRONZE"
+    },
+    "interessado": "Diego Rocha",
+    "dono": "Carla Mendes",
+    "quantidadeDoDono": 2
+  },
+  {
+    "figurinha": {
+      "codigo": "ESP19",
+      "tipo": "LEGEND_PRATA"
+    },
+    "interessado": "Ana Souza",
+    "dono": "Elisa Martins",
+    "quantidadeDoDono": 2
+  },
+  {
+    "figurinha": {
+      "codigo": "ESP19",
+      "tipo": "LEGEND_PRATA"
+    },
+    "interessado": "Felipe Alves",
+    "dono": "Elisa Martins",
+    "quantidadeDoDono": 2
+  },
+  {
+    "figurinha": {
+      "codigo": "GER08",
+      "tipo": "COMUM"
+    },
+    "interessado": "Diego Rocha",
+    "dono": "Carla Mendes",
+    "quantidadeDoDono": 4
+  },
+  {
+    "figurinha": {
+      "codigo": "JPN07",
+      "tipo": "LEGEND_COMUM"
+    },
+    "interessado": "Felipe Alves",
+    "dono": "Elisa Martins",
+    "quantidadeDoDono": 3
+  },
+  {
+    "figurinha": {
+      "codigo": "NOR09",
+      "tipo": "LEGEND_OURO"
+    },
+    "interessado": "Ana Souza",
+    "dono": "Felipe Alves",
+    "quantidadeDoDono": 2
+  },
+  {
+    "figurinha": {
+      "codigo": "POR07",
+      "tipo": "LEGEND_OURO"
+    },
+    "interessado": "Bruno Lima",
+    "dono": "Carla Mendes",
+    "quantidadeDoDono": 2
+  }
+]

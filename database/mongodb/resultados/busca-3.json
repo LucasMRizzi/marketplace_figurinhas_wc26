@@ -1,0 +1,62 @@
+[
+  {
+    "interessados": 3,
+    "codigo": "BRA10",
+    "tipo": "LEGEND_OURO",
+    "nome": "Neymar Júnior"
+  },
+  {
+    "interessados": 2,
+    "codigo": "ARG10",
+    "tipo": "LEGEND_OURO",
+    "nome": "Lionel Messi"
+  },
+  {
+    "interessados": 2,
+    "codigo": "ENG10",
+    "tipo": "LEGEND_PRATA",
+    "nome": "Jude Bellingham"
+  },
+  {
+    "interessados": 2,
+    "codigo": "ESP19",
+    "tipo": "LEGEND_PRATA",
+    "nome": "Lamine Yamal"
+  },
+  {
+    "interessados": 2,
+    "codigo": "FRA10",
+    "tipo": "LEGEND_OURO",
+    "nome": "Kylian Mbappé"
+  },
+  {
+    "interessados": 1,
+    "codigo": "ARG09",
+    "tipo": "LEGEND_BRONZE",
+    "nome": "Julián Álvarez"
+  },
+  {
+    "interessados": 1,
+    "codigo": "BRA07",
+    "tipo": "LEGEND_PRATA",
+    "nome": "Vinícius Júnior"
+  },
+  {
+    "interessados": 1,
+    "codigo": "CRO10",
+    "tipo": "LEGEND_OURO",
+    "nome": "Luka Modrić"
+  },
+  {
+    "interessados": 1,
+    "codigo": "ESP08",
+    "tipo": "LEGEND_BRONZE",
+    "nome": "Pedri"
+  },
+  {
+    "interessados": 1,
+    "codigo": "GER08",
+    "tipo": "COMUM",
+    "nome": "Florian Wirtz"
+  }
+]

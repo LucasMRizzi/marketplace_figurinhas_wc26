@@ -1,0 +1,84 @@
+[
+  {
+    "totalFigurinhas": 11,
+    "valorTotal": {
+      "$numberDecimal": "254.00"
+    },
+    "itens": [
+      {
+        "codigo": "ARG04",
+        "tipo": "COMUM",
+        "nome": "Enzo Fernández",
+        "quantidade": 2,
+        "valorUnitario": {
+          "$numberDecimal": "9.00"
+        },
+        "subtotal": {
+          "$numberDecimal": "18.00"
+        }
+      },
+      {
+        "codigo": "BRA05",
+        "tipo": "COMUM",
+        "nome": "Rodrygo",
+        "quantidade": 3,
+        "valorUnitario": {
+          "$numberDecimal": "12.00"
+        },
+        "subtotal": {
+          "$numberDecimal": "36.00"
+        }
+      },
+      {
+        "codigo": "BRA07",
+        "tipo": "LEGEND_PRATA",
+        "nome": "Vinícius Júnior",
+        "quantidade": 1,
+        "valorUnitario": {
+          "$numberDecimal": "42.00"
+        },
+        "subtotal": {
+          "$numberDecimal": "42.00"
+        }
+      },
+      {
+        "codigo": "BRA10",
+        "tipo": "LEGEND_OURO",
+        "nome": "Neymar Júnior",
+        "quantidade": 2,
+        "valorUnitario": {
+          "$numberDecimal": "65.00"
+        },
+        "subtotal": {
+          "$numberDecimal": "130.00"
+        }
+      },
+      {
+        "codigo": "ENG04",
+        "tipo": "COMUM",
+        "nome": "Declan Rice",
+        "quantidade": 2,
+        "valorUnitario": {
+          "$numberDecimal": "9.00"
+        },
+        "subtotal": {
+          "$numberDecimal": "18.00"
+        }
+      },
+      {
+        "codigo": "FRA07",
+        "tipo": "COMUM",
+        "nome": "Antoine Griezmann",
+        "quantidade": 1,
+        "valorUnitario": {
+          "$numberDecimal": "10.00"
+        },
+        "subtotal": {
+          "$numberDecimal": "10.00"
+        }
+      }
+    ],
+    "cpf": "12345678909",
+    "usuario": "Ana Souza"
+  }
+]

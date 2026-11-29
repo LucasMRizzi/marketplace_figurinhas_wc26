@@ -1,0 +1,74 @@
+[
+  {
+    "completude": {
+      "$numberDecimal": "3.98"
+    },
+    "album": "Copa 2026",
+    "dono": "Elisa Martins",
+    "coladas": 7
+  },
+  {
+    "completude": {
+      "$numberDecimal": "2.84"
+    },
+    "album": "Copa 2026",
+    "dono": "Carla Mendes",
+    "coladas": 5
+  },
+  {
+    "completude": {
+      "$numberDecimal": "2.27"
+    },
+    "album": "Copa 2026",
+    "dono": "Ana Souza",
+    "coladas": 4
+  },
+  {
+    "completude": {
+      "$numberDecimal": "1.70"
+    },
+    "album": "Américas",
+    "dono": "Felipe Alves",
+    "coladas": 3
+  },
+  {
+    "completude": {
+      "$numberDecimal": "1.14"
+    },
+    "album": "Copa 2026",
+    "dono": "Bruno Lima",
+    "coladas": 2
+  },
+  {
+    "completude": {
+      "$numberDecimal": "1.14"
+    },
+    "album": "Copa 2026",
+    "dono": "Diego Rocha",
+    "coladas": 2
+  },
+  {
+    "completude": {
+      "$numberDecimal": "1.14"
+    },
+    "album": "Copa 2026",
+    "dono": "Felipe Alves",
+    "coladas": 2
+  },
+  {
+    "completude": {
+      "$numberDecimal": "0.57"
+    },
+    "album": "Lendas",
+    "dono": "Carla Mendes",
+    "coladas": 1
+  },
+  {
+    "completude": {
+      "$numberDecimal": "0.57"
+    },
+    "album": "Seleção Brasileira",
+    "dono": "Ana Souza",
+    "coladas": 1
+  }
+]
