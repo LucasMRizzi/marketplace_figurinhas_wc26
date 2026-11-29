@@ -1,0 +1,31 @@
+{
+  "_id": {
+    "$oid": "ee0000000000000000000001"
+  },
+  "idOferta": "dd0000000000000000000011",
+  "cpfSolicitante": "45612378955",
+  "status": "ACEITA",
+  "dataCriacao": {
+    "$date": "2026-05-12T15:00:00Z"
+  },
+  "dataResposta": {
+    "$date": "2026-05-15T18:10:00Z"
+  },
+  "itens": [
+    {
+      "idItemProposta": "bb0000000000000000000020",
+      "idPosse": "aa0000000000000000000014",
+      "figurinha": {
+        "codigo": "ESP08",
+        "tipo": "LEGEND_BRONZE"
+      },
+      "nomeFigurinha": "Pedri",
+      "valorUnitario": {
+        "$numberDecimal": "22.00"
+      },
+      "quantidade": 1,
+      "condicao": "EXCELENTE",
+      "foto": null
+    }
+  ]
+}

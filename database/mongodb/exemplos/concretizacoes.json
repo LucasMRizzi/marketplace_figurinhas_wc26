@@ -1,0 +1,12 @@
+{
+  "_id": {
+    "$oid": "ff0000000000000000000004"
+  },
+  "idOferta": "dd0000000000000000000004",
+  "cpfAceitante": "32165498791",
+  "statusPagamento": "PAGO",
+  "dataAceite": {
+    "$date": "2026-03-05T17:40:00Z"
+  },
+  "codigoTransacao": "FAKE-seed-0004"
+}

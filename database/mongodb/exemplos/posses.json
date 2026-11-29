@@ -1,0 +1,11 @@
+{
+  "_id": {
+    "$oid": "aa0000000000000000000001"
+  },
+  "cpfUsuario": "12345678909",
+  "figurinhaId": {
+    "codigo": "BRA10",
+    "tipo": "LEGEND_OURO"
+  },
+  "quantidade": 2
+}

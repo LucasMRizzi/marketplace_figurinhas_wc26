@@ -1,0 +1,55 @@
+{
+  "_id": {
+    "$oid": "dd0000000000000000000010"
+  },
+  "tipo": "TROCA",
+  "status": "PENDENTE",
+  "descricao": "Lamine Yamal por Messi ou Vini Jr.",
+  "dataCriacao": {
+    "$date": "2026-11-15T13:45:00Z"
+  },
+  "prazoLimite": {
+    "$date": "2027-03-15T23:59:00Z"
+  },
+  "valorDeMercado": {
+    "$numberDecimal": "46.00"
+  },
+  "cpfProponente": "74185296355",
+  "itensOfertados": [
+    {
+      "idItem": "bb0000000000000000000013",
+      "idPosse": "aa0000000000000000000023",
+      "figurinha": {
+        "codigo": "ESP19",
+        "tipo": "LEGEND_PRATA"
+      },
+      "nomeFigurinha": "Lamine Yamal",
+      "valorUnitario": {
+        "$numberDecimal": "46.00"
+      },
+      "quantidadeOfertada": 1,
+      "condicao": "EXCELENTE",
+      "foto": null
+    }
+  ],
+  "itensSolicitados": [
+    {
+      "idItemSolicitado": "cc0000000000000000000014",
+      "figurinha": {
+        "codigo": "ARG10",
+        "tipo": "LEGEND_OURO"
+      },
+      "nomeFigurinha": "Lionel Messi",
+      "quantidade": 1
+    },
+    {
+      "idItemSolicitado": "cc0000000000000000000015",
+      "figurinha": {
+        "codigo": "BRA07",
+        "tipo": "LEGEND_PRATA"
+      },
+      "nomeFigurinha": "Vinícius Júnior",
+      "quantidade": 1
+    }
+  ]
+}

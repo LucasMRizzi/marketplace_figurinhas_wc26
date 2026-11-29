@@ -1,0 +1,27 @@
+{
+  "_id": {
+    "nome": "Copa 2026",
+    "usuario": "12345678909"
+  },
+  "completude": {
+    "$numberDecimal": "2.27"
+  },
+  "figurinhasColadas": [
+    {
+      "codigo": "BRA10",
+      "tipo": "LEGEND_OURO"
+    },
+    {
+      "codigo": "BRA07",
+      "tipo": "LEGEND_PRATA"
+    },
+    {
+      "codigo": "BRA05",
+      "tipo": "COMUM"
+    },
+    {
+      "codigo": "ARG04",
+      "tipo": "COMUM"
+    }
+  ]
+}

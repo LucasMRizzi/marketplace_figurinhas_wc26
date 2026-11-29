@@ -1,0 +1,14 @@
+{
+  "_id": {
+    "cpfAvaliador": "32165498791",
+    "cpfAvaliado": "12345678909",
+    "idConcretizacao": "ff0000000000000000000004"
+  },
+  "nota": {
+    "$numberDecimal": "5.0"
+  },
+  "comentario": "Chegou rápido e bem embalado.",
+  "data": {
+    "$date": "2026-03-09T10:00:00Z"
+  }
+}

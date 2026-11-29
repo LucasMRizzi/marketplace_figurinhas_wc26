@@ -1,0 +1,54 @@
+{
+  "_id": {
+    "$oid": "dd0000000000000000000002"
+  },
+  "tipo": "VENDA",
+  "status": "PENDENTE",
+  "descricao": "Lote Argentina: Julián Álvarez x2 + Lautaro.",
+  "dataCriacao": {
+    "$date": "2026-11-05T14:30:00Z"
+  },
+  "prazoLimite": {
+    "$date": "2027-02-15T23:59:00Z"
+  },
+  "valorDeMercado": {
+    "$numberDecimal": "62.00"
+  },
+  "cpfProponente": "98765432100",
+  "itensOfertados": [
+    {
+      "idItem": "bb0000000000000000000002",
+      "idPosse": "aa0000000000000000000008",
+      "figurinha": {
+        "codigo": "ARG09",
+        "tipo": "LEGEND_BRONZE"
+      },
+      "nomeFigurinha": "Julián Álvarez",
+      "valorUnitario": {
+        "$numberDecimal": "25.00"
+      },
+      "quantidadeOfertada": 2,
+      "condicao": "RAZOAVEL",
+      "foto": null
+    },
+    {
+      "idItem": "bb0000000000000000000003",
+      "idPosse": "aa0000000000000000000009",
+      "figurinha": {
+        "codigo": "ARG11",
+        "tipo": "COMUM"
+      },
+      "nomeFigurinha": "Lautaro Martínez",
+      "valorUnitario": {
+        "$numberDecimal": "12.00"
+      },
+      "quantidadeOfertada": 1,
+      "condicao": "EXCELENTE",
+      "foto": null
+    }
+  ],
+  "itensSolicitados": [],
+  "valorDaProposta": {
+    "$numberDecimal": "55.00"
+  }
+}
