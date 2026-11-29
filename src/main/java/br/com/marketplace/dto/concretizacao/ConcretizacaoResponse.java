@@ -7,8 +7,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record ConcretizacaoResponse(
-        Integer idConcretizacao,
-        Integer idOferta,
+        String idConcretizacao,
+        String idOferta,
         StatusPagamento statusPagamento,
         LocalDateTime dataAceite,
         String cpfAceitante,

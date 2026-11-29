@@ -5,13 +5,14 @@ import br.com.marketplace.dto.itemSolicitado.CriarItemSolicitadoRequest;
 import br.com.marketplace.dto.troca.AtualizarTrocaRequest;
 import br.com.marketplace.dto.troca.CriarTrocaRequest;
 import br.com.marketplace.dto.troca.TrocaResponse;
-import br.com.marketplace.entity.*;
+import br.com.marketplace.entity.Oferta;
 import br.com.marketplace.entity.enums.TipoOferta;
-import br.com.marketplace.entity.id.FigurinhaId;
 import br.com.marketplace.exception.RecursoNaoEncontradoException;
 import br.com.marketplace.exception.RegraDeNegocioException;
-import br.com.marketplace.mapper.TrocaMapper;
-import br.com.marketplace.repository.*;
+import br.com.marketplace.mapper.OfertaMapper;
+import br.com.marketplace.repository.ConcretizacaoRepository;
+import br.com.marketplace.repository.OfertaRepository;
+import br.com.marketplace.repository.PropostaTrocaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,288 +20,127 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Serviço responsável por gerenciar as negociações do tipo Troca (escambo) no marketplace.
- * Atua em conjunto com a entidade base Oferta, garantindo que toda Troca criada 
- * possua uma Oferta matriz associada a ela.
+ * Gerencia as ofertas do tipo TROCA.
+ *
+ * A troca é um documento de "ofertas" com tipo = TROCA e os arrays
+ * itensOfertados e itensSolicitados embutidos. O id da troca é o idOferta.
  */
 @Service
 @RequiredArgsConstructor
 public class TrocaService {
 
-    private final TrocaRepository trocaRepository;
     private final OfertaRepository ofertaRepository;
-    private final UsuarioRepository usuarioRepository;
-    private final PosseFigurinhaRepository posseFigurinhaRepository;
-    private final FigurinhaRepository figurinhaRepository;
-    private final TrocaMapper trocaMapper;
+    private final ConcretizacaoRepository concretizacaoRepository;
+    private final PropostaTrocaRepository propostaTrocaRepository;
+    private final ItemOfertadoService itemOfertadoService;
+    private final ItemSolicitadoService itemSolicitadoService;
+    private final Referencias referencias;
+    private final OfertaMapper ofertaMapper;
 
-    /**
-     * Cria uma nova proposta de troca no sistema. 
-     * Este método realiza a inserção em duas etapas: primeiro gera a entidade matriz (Oferta) 
-     * e, em seguida, cria e vincula a entidade específica (Troca) contendo o prazo e a descrição.
-     *
-     * @param cpfProponente CPF do usuário que está propondo a troca.
-     * @param request       Objeto contendo os dados específicos da troca (prazo limite, descrição, etc.).
-     * @return TrocaResponse com os dados da troca recém-criada.
-     * @throws RecursoNaoEncontradoException Se o usuário proponente não existir no banco de dados.
-     */
     @Transactional
     public TrocaResponse criar(
             String cpfProponente,
             CriarTrocaRequest request
     ) {
-        Usuario proponente = buscarUsuario(cpfProponente);
+        referencias.usuario(cpfProponente);
 
         Oferta oferta = new Oferta(
                 TipoOferta.TROCA,
-                proponente,
+                cpfProponente,
                 request.prazoLimite(),
                 request.descricao()
         );
 
-        adicionarItensOfertados(
-                oferta,
-                proponente,
-                request.itensOfertados()
-        );
+        for (CriarItemOfertadoRequest itemRequest : request.itensOfertados()) {
+            oferta.adicionarItemOfertado(
+                    itemOfertadoService.montarItem(oferta, itemRequest)
+            );
+        }
 
-        Troca troca = trocaMapper.toEntity(
-                request,
-                oferta
-        );
+        for (CriarItemSolicitadoRequest itemRequest : request.itensSolicitados()) {
+            oferta.adicionarItemSolicitado(
+                    itemSolicitadoService.montarItem(oferta, itemRequest)
+            );
+        }
 
-        adicionarItensSolicitados(
-                troca,
-                request.itensSolicitados()
-        );
-
-        oferta.calcularValorDeMercado();
-
-        Oferta ofertaSalva = ofertaRepository.save(oferta);
-
-        return trocaMapper.toResponse(
-                ofertaSalva.getTroca()
-        );
+        return ofertaMapper.toTrocaResponse(ofertaRepository.save(oferta));
     }
 
-    /**
-     * Atualiza os dados editáveis de uma proposta de troca em andamento.
-     *
-     * @param idOferta Identificador único da oferta vinculada à troca.
-     * @param request  Objeto contendo os novos dados (prazo limite e descrição).
-     * @throws RecursoNaoEncontradoException Se a troca não for encontrada para atualização.
-     */
     @Transactional
     public TrocaResponse atualizar(
-            Integer idOferta,
+            String idOferta,
             AtualizarTrocaRequest request
     ) {
-        Troca troca = buscarEntidade(idOferta);
+        Oferta oferta = buscarEntidade(idOferta);
 
-        troca.getOferta().atualizarOferta(
+        if (!oferta.estaPendente()) {
+            throw new RegraDeNegocioException(
+                    "Apenas trocas pendentes podem ser alteradas."
+            );
+        }
+
+        oferta.atualizarOferta(
                 request.prazoLimite(),
                 request.descricao()
         );
 
-        return trocaMapper.toResponse(troca);
+        return ofertaMapper.toTrocaResponse(ofertaRepository.save(oferta));
     }
 
-    /**
-     * Busca os detalhes de uma proposta de troca específica.
-     *
-     * @param idOferta Identificador único da oferta vinculada à troca.
-     * @return TrocaResponse contendo os dados formatados.
-     * @throws RecursoNaoEncontradoException Se não existir uma troca associada ao ID informado.
-     */
     @Transactional(readOnly = true)
-    public TrocaResponse buscar(Integer idOferta) {
-        return trocaMapper.toResponse(
-                buscarEntidade(idOferta)
-        );
+    public TrocaResponse buscar(String idOferta) {
+        return ofertaMapper.toTrocaResponse(buscarEntidade(idOferta));
     }
 
-    /**
-     * Retorna um histórico com todas as propostas de troca registradas no marketplace.
-     *
-     * @return Lista contendo todas as TrocaResponse.
-     */
     @Transactional(readOnly = true)
     public List<TrocaResponse> listarTodas() {
-        return trocaRepository.findAll()
+        return ofertaRepository.findByTipo(TipoOferta.TROCA)
                 .stream()
-                .map(trocaMapper::toResponse)
+                .map(ofertaMapper::toTrocaResponse)
                 .toList();
     }
 
-    /**
-     * Lista todas as propostas de troca criadas por um usuário específico.
-     *
-     * @param cpf CPF do usuário proponente.
-     * @return Lista de TrocaResponse vinculadas a este usuário.
-     */
     @Transactional(readOnly = true)
-    public List<TrocaResponse> listarPorProponente(
-            String cpf
-    ) {
-        return trocaRepository
-                .findByOfertaUsuarioProponenteCpf(cpf)
+    public List<TrocaResponse> listarPorProponente(String cpf) {
+        return ofertaRepository
+                .findByTipoAndCpfProponente(TipoOferta.TROCA, cpf)
                 .stream()
-                .map(trocaMapper::toResponse)
+                .map(ofertaMapper::toTrocaResponse)
                 .toList();
     }
 
     /**
-     * Remove uma proposta de troca do sistema. 
-     * A exclusão é feita deletando a entidade matriz (Oferta), o que deve disparar a 
-     * exclusão em cascata (CascadeType.ALL / orphanRemoval) da Troca associada no banco de dados.
-     *
-     * @param idOferta Identificador da oferta vinculada à troca que será deletada.
-     * @throws RecursoNaoEncontradoException Se a troca não for localizada.
+     * Remove a troca. Sem FK no MongoDB: impede remover uma oferta referenciada
+     * por concretização ou por propostas de troca.
      */
     @Transactional
-    public void remover(Integer idOferta) {
-        Troca troca = buscarEntidade(idOferta);
+    public void remover(String idOferta) {
+        Oferta oferta = buscarEntidade(idOferta);
 
-        if (!troca.getOferta().estaPendente()) {
+        if (!oferta.estaPendente()) {
             throw new RegraDeNegocioException(
                     "Apenas trocas pendentes podem ser removidas."
             );
         }
 
-        ofertaRepository.delete(
-                troca.getOferta()
-        );
-    }
-
-    /**
-     * =========================================================
-     * Métodos Auxiliares
-     * =========================================================
-     */
-
-    /**
-     * TODO
-     */
-    private void adicionarItensOfertados(
-            Oferta oferta,
-            Usuario proponente,
-            List<CriarItemOfertadoRequest> itens
-    ) {
-        for (CriarItemOfertadoRequest itemRequest : itens) {
-
-            PosseFigurinha posse = posseFigurinhaRepository
-                    .findById(itemRequest.idPosse())
-                    .orElseThrow(() ->
-                            new RecursoNaoEncontradoException(
-                                    "Posse de ID "
-                                            + itemRequest.idPosse()
-                                            + " não encontrada."
-                            )
-                    );
-
-            validarPosseDoProponente(
-                    posse,
-                    proponente
-            );
-
-            ItemOfertado item = new ItemOfertado(
-                    oferta,
-                    posse,
-                    itemRequest.quantidadeOfertada(),
-                    itemRequest.condicao(),
-                    itemRequest.foto()
-            );
-
-            oferta.adicionarItemOfertado(item);
-        }
-    }
-
-    /**
-     * TODO
-     */
-    private void adicionarItensSolicitados(
-            Troca troca,
-            List<CriarItemSolicitadoRequest> itens
-    ) {
-        for (CriarItemSolicitadoRequest itemRequest : itens) {
-
-            FigurinhaId figurinhaId = new FigurinhaId(
-                    itemRequest.codigoFigurinha(),
-                    itemRequest.tipoFigurinha()
-            );
-
-            Figurinha figurinha = figurinhaRepository
-                    .findById(figurinhaId)
-                    .orElseThrow(() ->
-                            new RecursoNaoEncontradoException(
-                                    "Figurinha "
-                                            + itemRequest.codigoFigurinha()
-                                            + " do tipo "
-                                            + itemRequest.tipoFigurinha()
-                                            + " não encontrada."
-                            )
-                    );
-
-            ItemSolicitado item = new ItemSolicitado(
-                    troca,
-                    figurinha,
-                    itemRequest.quantidade()
-            );
-
-            troca.adicionarItemSolicitado(item);
-        }
-    }
-
-    /**
-     * =========================================================
-     * Validações Auxiliares
-     * =========================================================
-     */
-
-    private void validarPosseDoProponente(
-            PosseFigurinha posse,
-            Usuario proponente
-    ) {
-        if (!posse.getUsuario()
-                .getCpf()
-                .equals(proponente.getCpf())) {
-
+        if (concretizacaoRepository.existsByIdOferta(idOferta)
+                || propostaTrocaRepository.existsByIdOferta(idOferta)) {
             throw new RegraDeNegocioException(
-                    "A posse informada não pertence ao proponente da troca."
+                    "A troca já recebeu propostas e não pode ser removida."
             );
         }
+
+        ofertaRepository.delete(oferta);
     }
 
-    /**
-     * =========================================================
-     * Buscas Auxiliares
-     * =========================================================
-     */
+    private Oferta buscarEntidade(String idOferta) {
+        Oferta oferta = referencias.oferta(idOferta, "Troca não encontrada.");
 
-    private Usuario buscarUsuario(String cpf) {
-        return usuarioRepository.findById(cpf)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException(
-                                "Usuário não encontrado."
-                        )
-                );
-    }
+        // Antigo trigger trg_validar_tipo_oferta_troca.
+        if (!oferta.ehTroca()) {
+            throw new RecursoNaoEncontradoException("Troca não encontrada.");
+        }
 
-    private Troca buscarEntidade(Integer idOferta) {
-        return trocaRepository.findById(idOferta)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException(
-                                "Troca não encontrada."
-                        )
-                );
-    }
-
-    private Oferta buscarOferta (Integer idOferta){
-        return ofertaRepository.findById(idOferta)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException(
-                                "Oferta não encontrada."
-                        )
-                );
+        return oferta;
     }
 }

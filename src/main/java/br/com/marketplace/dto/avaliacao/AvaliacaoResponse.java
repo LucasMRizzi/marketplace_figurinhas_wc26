@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.time.LocalDateTime;
 
 public record AvaliacaoResponse(
-        Integer idConcretizacao,
+        String idConcretizacao,
         String cpfAvaliador,
         String nomeAvaliador,
         String cpfAvaliado,

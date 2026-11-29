@@ -4,25 +4,23 @@ import br.com.marketplace.dto.desejaFigurinha.CriarDesejaFigurinhaRequest;
 import br.com.marketplace.dto.desejaFigurinha.DesejaFigurinhaResponse;
 import br.com.marketplace.entity.DesejaFigurinha;
 import br.com.marketplace.entity.Figurinha;
-import br.com.marketplace.entity.Usuario;
+import br.com.marketplace.entity.enums.TipoFigurinha;
 import br.com.marketplace.entity.id.DesejaFigurinhaId;
 import br.com.marketplace.entity.id.FigurinhaId;
 import br.com.marketplace.exception.RecursoJaExisteException;
 import br.com.marketplace.exception.RecursoNaoEncontradoException;
 import br.com.marketplace.mapper.DesejaFigurinhaMapper;
 import br.com.marketplace.repository.DesejaFigurinhaRepository;
-import br.com.marketplace.repository.FigurinhaRepository;
 import br.com.marketplace.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * Serviço responsável por gerenciar a lista de desejos (wishlist) dos usuários.
- * Controla o vínculo entre um usuário e as figurinhas do catálogo que ele tem 
- * interesse em adquirir no marketplace.
+ * Gerencia a lista de desejos (coleção "desejos").
  */
 @Service
 @RequiredArgsConstructor
@@ -30,52 +28,33 @@ public class DesejaFigurinhaService {
 
     private final DesejaFigurinhaRepository desejoRepository;
     private final UsuarioRepository usuarioRepository;
-    private final FigurinhaRepository figurinhaRepository;
+    private final Referencias referencias;
     private final DesejaFigurinhaMapper desejoMapper;
 
     /**
-     * Adiciona uma nova figurinha à lista de desejos de um usuário.
-     * Valida a existência do usuário, a existência da figurinha no catálogo geral,
-     * e garante que a figurinha não seja inserida em duplicidade na lista do mesmo usuário.
-     *
-     * @param cpfUsuario CPF do usuário que está adicionando o desejo.
-     * @param request    Objeto contendo o código e o tipo da figurinha desejada.
-     * @return DesejaFigurinhaResponse contendo os dados do desejo registrado.
-     * @throws RecursoNaoEncontradoException Se o usuário ou a figurinha informada não existirem no sistema.
-     * @throws RecursoJaExisteException      Se o usuário já possuir essa exata figurinha em sua lista de desejos.
+     * Adiciona uma figurinha à lista de desejos do usuário.
+     * Valida a existência do usuário e da figurinha (antigas FKs) e a
+     * unicidade do desejo (antiga PK composta, hoje o _id).
      */
     @Transactional
     public DesejaFigurinhaResponse adicionar(
             String cpfUsuario,
             CriarDesejaFigurinhaRequest request
     ) {
-        Usuario usuario = usuarioRepository
-                .findById(cpfUsuario)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException(
-                                "Usuário não encontrado."
-                        )
-                );
+        referencias.usuario(cpfUsuario);
 
         FigurinhaId figurinhaId = new FigurinhaId(
                 request.codigoFigurinha(),
                 request.tipoFigurinha()
         );
 
-        Figurinha figurinha = figurinhaRepository
-                .findById(figurinhaId)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException(
-                                "Figurinha não encontrada."
-                        )
-                );
+        Figurinha figurinha = referencias.figurinha(figurinhaId);
 
-        DesejaFigurinhaId desejoId =
-                new DesejaFigurinhaId(
-                        figurinhaId.getCodigo(),
-                        figurinhaId.getTipo(),
-                        cpfUsuario
-                );
+        DesejaFigurinhaId desejoId = criarId(
+                cpfUsuario,
+                figurinhaId.getCodigo(),
+                figurinhaId.getTipo()
+        );
 
         if (desejoRepository.existsById(desejoId)) {
             throw new RecursoJaExisteException(
@@ -83,25 +62,13 @@ public class DesejaFigurinhaService {
             );
         }
 
-        DesejaFigurinha desejo =
-                desejoMapper.toEntity(
-                        usuario,
-                        figurinha
-                );
+        DesejaFigurinha salvo = desejoRepository.save(
+                desejoMapper.toEntity(cpfUsuario, figurinha)
+        );
 
-        DesejaFigurinha salvo =
-                desejoRepository.save(desejo);
-
-        return desejoMapper.toResponse(salvo);
+        return desejoMapper.toResponse(salvo, figurinha);
     }
 
-    /**
-     * Retorna a lista completa de todas as figurinhas que um usuário específico deseja.
-     *
-     * @param cpfUsuario CPF do usuário a ser consultado.
-     * @return Lista de DesejaFigurinhaResponse contendo os itens desejados.
-     * @throws RecursoNaoEncontradoException Se o CPF informado não pertencer a nenhum usuário cadastrado.
-     */
     @Transactional(readOnly = true)
     public List<DesejaFigurinhaResponse> listarPorUsuario(
             String cpfUsuario
@@ -112,92 +79,74 @@ public class DesejaFigurinhaService {
             );
         }
 
-        return desejoRepository
-                .findByUsuarioCpf(cpfUsuario)
-                .stream()
-                .map(desejoMapper::toResponse)
+        List<DesejaFigurinha> desejos =
+                desejoRepository.findByIdUsuario(cpfUsuario);
+
+        Map<FigurinhaId, Figurinha> figurinhas = referencias.figurinhas(
+                desejos.stream().map(DesejaFigurinha::getFigurinhaId).toList()
+        );
+
+        return desejos.stream()
+                .map(desejo -> desejoMapper.toResponse(
+                        desejo,
+                        figurinhas.get(desejo.getFigurinhaId())
+                ))
                 .toList();
     }
 
-    /**
-     * Busca um registro específico de desejo, combinando o usuário e as características da figurinha.
-     *
-     * @param cpfUsuario CPF do usuário que adicionou o desejo.
-     * @param codigo     Código da figurinha (ex: "BRA10").
-     * @param tipo       Tipo da figurinha (ex: NORMAL, BRILHANTE).
-     * @return DesejaFigurinhaResponse com as informações daquele desejo específico.
-     * @throws RecursoNaoEncontradoException Se o registro de desejo não for encontrado.
-     */
     @Transactional(readOnly = true)
     public DesejaFigurinhaResponse buscar(
             String cpfUsuario,
             String codigo,
-            br.com.marketplace.entity.enums.TipoFigurinha tipo
+            TipoFigurinha tipo
     ) {
-        DesejaFigurinhaId id =
-                criarId(cpfUsuario, codigo, tipo);
+        DesejaFigurinha desejo = buscarEntidade(cpfUsuario, codigo, tipo);
 
-        DesejaFigurinha desejo =
-                desejoRepository.findById(id)
-                        .orElseThrow(() ->
-                                new RecursoNaoEncontradoException(
-                                        "Desejo não encontrado."
-                                )
-                        );
-
-        return desejoMapper.toResponse(desejo);
+        return desejoMapper.toResponse(
+                desejo,
+                figurinhaOuNulo(desejo.getFigurinhaId())
+        );
     }
 
-    /**
-     * Remove uma figurinha da lista de desejos de um usuário.
-     *
-     * @param cpfUsuario CPF do usuário que está removendo o desejo.
-     * @param codigo     Código da figurinha a ser removida da lista.
-     * @param tipo       Tipo da figurinha a ser removida.
-     * @throws RecursoNaoEncontradoException Se o registro de desejo não existir para ser removido.
-     */
     @Transactional
     public void remover(
             String cpfUsuario,
             String codigo,
-            br.com.marketplace.entity.enums.TipoFigurinha tipo
+            TipoFigurinha tipo
     ) {
-        DesejaFigurinhaId id =
-                criarId(cpfUsuario, codigo, tipo);
-
-        DesejaFigurinha desejo =
-                desejoRepository.findById(id)
-                        .orElseThrow(() ->
-                                new RecursoNaoEncontradoException(
-                                        "Desejo não encontrado."
-                                )
-                        );
-
-        desejoRepository.delete(desejo);
+        desejoRepository.delete(
+                buscarEntidade(cpfUsuario, codigo, tipo)
+        );
     }
 
     /**
-     * Método utilitário interno responsável por montar a chave composta (DesejaFigurinhaId).
-     * Como a entidade DesejaFigurinha depende da chave composta de Figurinha, 
-     * este método simplifica a instanciação desses identificadores.
-     *
-     * @param cpfUsuario CPF do usuário dono da lista de desejos.
-     * @param codigo     Código da figurinha desejada.
-     * @param tipo       Tipo da figurinha desejada.
-     * @return DesejaFigurinhaId instanciado e pronto para consultas no banco.
+     * =========================================================
+     * Auxiliares
+     * =========================================================
      */
+
+    private DesejaFigurinha buscarEntidade(
+            String cpfUsuario,
+            String codigo,
+            TipoFigurinha tipo
+    ) {
+        return desejoRepository.findById(criarId(cpfUsuario, codigo, tipo))
+                .orElseThrow(() ->
+                        new RecursoNaoEncontradoException(
+                                "Desejo não encontrado."
+                        )
+                );
+    }
+
+    private Figurinha figurinhaOuNulo(FigurinhaId id) {
+        return referencias.figurinhas(List.of(id)).get(id);
+    }
+
     private DesejaFigurinhaId criarId(
             String cpfUsuario,
             String codigo,
-            br.com.marketplace.entity.enums.TipoFigurinha tipo
+            TipoFigurinha tipo
     ) {
-        FigurinhaId figurinhaId =
-                new FigurinhaId(codigo, tipo);
-
-        return new DesejaFigurinhaId(
-                figurinhaId.getCodigo(),
-                figurinhaId.getTipo(),
-                cpfUsuario
-        );
+        return new DesejaFigurinhaId(cpfUsuario, codigo, tipo);
     }
 }

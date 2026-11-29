@@ -9,7 +9,8 @@ import br.com.marketplace.entity.id.FigurinhaId;
 import br.com.marketplace.exception.RecursoJaExisteException;
 import br.com.marketplace.exception.RecursoNaoEncontradoException;
 import br.com.marketplace.mapper.FigurinhaMapper;
-import br.com.marketplace.repository.FigurinhaRepository;
+import br.com.marketplace.exception.RegraDeNegocioException;
+import br.com.marketplace.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,10 @@ import java.util.List;
 public class FigurinhaService {
 
     private final FigurinhaRepository figurinhaRepository;
+    private final PosseFigurinhaRepository posseRepository;
+    private final DesejaFigurinhaRepository desejoRepository;
+    private final AlbumRepository albumRepository;
+    private final OfertaRepository ofertaRepository;
     private final FigurinhaMapper figurinhaMapper;
 
     /**
@@ -130,7 +135,9 @@ public class FigurinhaService {
                 request
         );
 
-        return figurinhaMapper.toResponse(figurinha);
+        return figurinhaMapper.toResponse(
+                figurinhaRepository.save(figurinha)
+        );
     }
 
     /**
@@ -147,6 +154,20 @@ public class FigurinhaService {
     ) {
         Figurinha figurinha =
                 buscarEntidade(codigo, tipo);
+
+        // Antigas FKs (RESTRICT) para Figurinha.
+        FigurinhaId id = figurinha.getId();
+        boolean referenciada =
+                posseRepository.existsByFigurinhaId(id)
+                        || desejoRepository.existsByIdCodigoAndIdTipo(codigo, tipo)
+                        || albumRepository.existeFigurinhaColada(codigo, tipo)
+                        || ofertaRepository.existeItemComFigurinha(id);
+
+        if (referenciada) {
+            throw new RegraDeNegocioException(
+                    "A figurinha está em uso e não pode ser removida."
+            );
+        }
 
         figurinhaRepository.delete(figurinha);
     }

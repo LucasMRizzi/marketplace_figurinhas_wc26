@@ -49,7 +49,7 @@ public class OfertaController {
 
     @GetMapping("/detalhes/{idOferta}")
     public OfertaResponse buscar(
-            @PathVariable Integer idOferta
+            @PathVariable String idOferta
     ) {
         return ofertaService.buscar(idOferta);
     }
@@ -63,7 +63,7 @@ public class OfertaController {
 
     @PatchMapping("/{idOferta}/expirar")
     public OfertaResponse expirar(
-            @PathVariable Integer idOferta
+            @PathVariable String idOferta
     ) {
         return ofertaService.expirar(idOferta);
     }

@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 public record VendaResponse(
 
-        Integer idOferta,
+        String idOferta,
         StatusOferta status,
         LocalDateTime dataCriacao,
         LocalDateTime prazoLimite,

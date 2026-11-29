@@ -3,13 +3,14 @@ package br.com.marketplace.service;
 import br.com.marketplace.dto.itemOfertado.AtualizarItemOfertadoRequest;
 import br.com.marketplace.dto.itemOfertado.CriarItemOfertadoRequest;
 import br.com.marketplace.dto.itemOfertado.ItemOfertadoResponse;
+import br.com.marketplace.entity.Figurinha;
 import br.com.marketplace.entity.ItemOfertado;
 import br.com.marketplace.entity.Oferta;
 import br.com.marketplace.entity.PosseFigurinha;
+import br.com.marketplace.exception.RecursoNaoEncontradoException;
+import br.com.marketplace.exception.RegraDeNegocioException;
 import br.com.marketplace.mapper.ItemOfertadoMapper;
-import br.com.marketplace.repository.ItemOfertadoRepository;
 import br.com.marketplace.repository.OfertaRepository;
-import br.com.marketplace.repository.PosseFigurinhaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,197 +20,133 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 /**
- * Serviço responsável por gerenciar os itens específicos (figurinhas) que estão sendo 
- * oferecidos em uma negociação. Garante que os itens adicionados a uma oferta 
- * realmente pertençam ao proponente e que a oferta esteja em um estado válido para alterações.
+ * Gerencia os itens ofertados, embutidos em "ofertas.itensOfertados".
+ * Toda alteração carrega a oferta, altera o array, recalcula o valor de
+ * mercado e salva o documento inteiro (operação atômica no MongoDB).
  */
 @Service
 @RequiredArgsConstructor
 public class ItemOfertadoService {
 
-    private final ItemOfertadoRepository itemOfertadoRepository;
     private final OfertaRepository ofertaRepository;
-    private final PosseFigurinhaRepository posseFigurinhaRepository;
+    private final Referencias referencias;
     private final ItemOfertadoMapper itemOfertadoMapper;
 
-    /**
-     * Adiciona uma figurinha do inventário do usuário (PosseFigurinha) como um item de uma oferta.
-     * Realiza validações críticas: verifica se a oferta ainda está aberta (pendente) e 
-     * garante que a figurinha informada realmente pertence ao usuário criador da oferta.
-     *
-     * @param idOferta Identificador da oferta à qual o item será vinculado.
-     * @param request  Objeto contendo o ID da posse da figurinha a ser ofertada e outros detalhes.
-     * @return ItemOfertadoResponse contendo os dados do item salvo.
-     * @throws ResponseStatusException Se a oferta ou a posse não forem encontradas (404 NOT FOUND),
-     *                                 se a oferta não estiver pendente (409 CONFLICT), ou 
-     *                                 se a posse pertencer a outro usuário (400 BAD REQUEST).
-     */
     @Transactional
     public ItemOfertadoResponse criar(
-            Integer idOferta,
+            String idOferta,
             CriarItemOfertadoRequest request
     ) {
         Oferta oferta = buscarOferta(idOferta);
 
         validarOfertaPendente(oferta);
 
-        PosseFigurinha posse = posseFigurinhaRepository
-                .findById(request.idPosse())
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Posse de figurinha não encontrada."
-                        )
-                );
+        ItemOfertado item = montarItem(oferta, request);
 
-        validarDonoDaPosse(oferta, posse);
+        oferta.adicionarItemOfertado(item);
+        ofertaRepository.save(oferta);
 
-        ItemOfertado item = itemOfertadoMapper.toEntity(
-                request,
-                oferta,
-                posse
-        );
-
-        ItemOfertado salvo =
-                itemOfertadoRepository.save(item);
-
-        return itemOfertadoMapper.toResponse(salvo);
+        return itemOfertadoMapper.toResponse(oferta, item);
     }
 
-    /**
-     * Retorna todos os itens (figurinhas) que compõem uma determinada oferta.
-     *
-     * @param idOferta Identificador da oferta.
-     * @return Lista de ItemOfertadoResponse contendo os detalhes de cada figurinha oferecida.
-     * @throws ResponseStatusException Se a oferta especificada não existir (404 NOT FOUND).
-     */
     @Transactional(readOnly = true)
     public List<ItemOfertadoResponse> listarPorOferta(
-            Integer idOferta
+            String idOferta
     ) {
-        buscarOferta(idOferta);
+        Oferta oferta = buscarOferta(idOferta);
 
-        return itemOfertadoRepository
-                .buscarTodosPorOferta(idOferta)
+        return oferta.getItensOfertados()
                 .stream()
-                .map(itemOfertadoMapper::toResponse)
+                .map(item -> itemOfertadoMapper.toResponse(oferta, item))
                 .toList();
     }
 
-    /**
-     * Busca os detalhes de um item específico que foi ofertado, através do seu ID.
-     *
-     * @param idOferta Identificador da oferta (usado apenas na assinatura do controller/rota atual, a busca é pelo idItem).
-     * @param idItem   Identificador único do item ofertado.
-     * @return ItemOfertadoResponse com as informações do item.
-     * @throws ResponseStatusException Se o item não for encontrado (404 NOT FOUND).
-     */
     @Transactional(readOnly = true)
     public ItemOfertadoResponse buscar(
-            Integer idOferta,
-            Integer idItem
+            String idOferta,
+            String idItem
     ) {
+        Oferta oferta = buscarOferta(idOferta);
+
         return itemOfertadoMapper.toResponse(
-                buscarEntidade(idOferta, idItem)
+                oferta,
+                buscarItem(oferta, idItem)
         );
     }
 
-    /**
-     * Atualiza as informações de um item que já está dentro de uma oferta.
-     * Só permite a atualização se a oferta principal ainda estiver com o status PENDENTE.
-     *
-     * @param idOferta Identificador da oferta associada ao item.
-     * @param idItem   Identificador único do item a ser atualizado.
-     * @param request  Objeto contendo os novos dados do item ofertado.
-     * @return ItemOfertadoResponse com os dados atualizados.
-     * @throws ResponseStatusException Se o item não for encontrado (404 NOT FOUND) ou se a oferta não estiver pendente (409 CONFLICT).
-     */
     @Transactional
     public ItemOfertadoResponse atualizar(
-            Integer idOferta,
-            Integer idItem,
+            String idOferta,
+            String idItem,
             AtualizarItemOfertadoRequest request
     ) {
-        ItemOfertado item =
-                buscarEntidade(idOferta, idItem);
+        Oferta oferta = buscarOferta(idOferta);
+        ItemOfertado item = buscarItem(oferta, idItem);
 
-        validarOfertaPendente(item.getOferta());
+        validarOfertaPendente(oferta);
 
-        itemOfertadoMapper.updateEntity(item, request);
+        PosseFigurinha posse = referencias.posse(item.getIdPosse());
+        validarDonoDaPosse(oferta, posse);
 
-        return itemOfertadoMapper.toResponse(item);
+        itemOfertadoMapper.updateEntity(item, posse, request);
+        oferta.calcularValorDeMercado();
+        ofertaRepository.save(oferta);
+
+        return itemOfertadoMapper.toResponse(oferta, item);
     }
 
-    /**
-     * Remove fisicamente um item ofertado de uma oferta existente.
-     * Só permite a remoção se a oferta principal ainda estiver com o status PENDENTE.
-     *
-     * @param idOferta Identificador da oferta associada ao item.
-     * @param idItem   Identificador único do item a ser removido.
-     * @throws ResponseStatusException Se o item não for encontrado (404 NOT FOUND) ou se a oferta não estiver pendente (409 CONFLICT).
-     */
     @Transactional
     public void remover(
-            Integer idOferta,
-            Integer idItem
+            String idOferta,
+            String idItem
     ) {
-        ItemOfertado item =
-                buscarEntidade(idOferta, idItem);
+        Oferta oferta = buscarOferta(idOferta);
+        buscarItem(oferta, idItem);
 
-        validarOfertaPendente(item.getOferta());
+        validarOfertaPendente(oferta);
 
-        itemOfertadoRepository.delete(item);
+        oferta.removerItemOfertado(idItem);
+        ofertaRepository.save(oferta);
     }
 
     /**
-     * Método utilitário privado para buscar um ItemOfertado no banco de dados
-     * e padronizar o lançamento do erro HTTP apropriado caso não exista.
-     *
-     * @param idOferta Identificador da oferta.
-     * @param idItem   Identificador do item.
-     * @return A entidade ItemOfertado localizada.
-     * @throws ResponseStatusException Se não for localizada (404 NOT FOUND).
+     * Monta um item ofertado a partir da requisição, carregando a posse e a
+     * figurinha (snapshot) e aplicando as regras dos antigos triggers
+     * trg_validar_usuario_item_ofertado e trg_validar_quantidade_item_ofertado.
+     * Não salva: quem chama adiciona o item à oferta e salva o documento.
      */
-    private ItemOfertado buscarEntidade(
-            Integer idOferta,
-            Integer idItem
+    public ItemOfertado montarItem(
+            Oferta oferta,
+            CriarItemOfertadoRequest request
     ) {
+        PosseFigurinha posse = referencias.posse(request.idPosse());
 
-        return itemOfertadoRepository
-                .findById(idItem)
+        validarDonoDaPosse(oferta, posse);
+
+        Figurinha figurinha = referencias.figurinha(posse.getFigurinhaId());
+
+        return itemOfertadoMapper.toEntity(request, posse, figurinha);
+    }
+
+    /**
+     * =========================================================
+     * Auxiliares
+     * =========================================================
+     */
+
+    private ItemOfertado buscarItem(Oferta oferta, String idItem) {
+        return oferta.buscarItemOfertado(idItem)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
+                        new RecursoNaoEncontradoException(
                                 "Item ofertado não encontrado."
                         )
                 );
     }
 
-    /**
-     * Método utilitário privado para buscar uma Oferta no banco de dados.
-     *
-     * @param idOferta Identificador da oferta.
-     * @return A entidade Oferta localizada.
-     * @throws ResponseStatusException Se não for localizada (404 NOT FOUND).
-     */
-    private Oferta buscarOferta(Integer idOferta) {
-        return ofertaRepository
-                .findById(idOferta)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Oferta não encontrada."
-                        )
-                );
+    private Oferta buscarOferta(String idOferta) {
+        return referencias.oferta(idOferta);
     }
 
-    /**
-     * Valida se a oferta possui o status PENDENTE. 
-     * Impede modificações no conteúdo de ofertas que já foram concretizadas, canceladas ou expiradas.
-     *
-     * @param oferta A entidade Oferta a ser validada.
-     * @throws ResponseStatusException Se o status for diferente de PENDENTE (409 CONFLICT).
-     */
     private void validarOfertaPendente(Oferta oferta) {
         if (!oferta.estaPendente()) {
             throw new ResponseStatusException(
@@ -219,28 +156,13 @@ public class ItemOfertadoService {
         }
     }
 
-    /**
-     * Validação de segurança que garante que a posse da figurinha que está sendo ofertada
-     * pertence ao mesmo usuário que é o criador (proponente) da oferta.
-     * Evita que um usuário oferte figurinhas do inventário de terceiros.
-     *
-     * @param oferta A oferta sendo montada.
-     * @param posse  A figurinha do inventário do usuário.
-     * @throws ResponseStatusException Se os CPFs do dono da posse e do proponente não coincidirem (400 BAD REQUEST).
-     */
+    /** Antigo trigger trg_validar_usuario_item_ofertado. */
     private void validarDonoDaPosse(
             Oferta oferta,
             PosseFigurinha posse
     ) {
-        String cpfProponente =
-                oferta.getUsuarioProponente().getCpf();
-
-        String cpfDonoDaPosse =
-                posse.getUsuario().getCpf();
-
-        if (!cpfProponente.equals(cpfDonoDaPosse)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
+        if (!posse.pertenceA(oferta.getCpfProponente())) {
+            throw new RegraDeNegocioException(
                     "A posse informada não pertence ao proponente da oferta."
             );
         }

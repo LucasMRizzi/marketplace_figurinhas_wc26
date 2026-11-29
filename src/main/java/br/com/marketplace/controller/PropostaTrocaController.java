@@ -19,7 +19,7 @@ public class PropostaTrocaController {
 
     @PostMapping("/api/ofertas/{idOferta}/propostas-troca")
     @ResponseStatus(HttpStatus.CREATED)
-    public PropostaTrocaResponse criar(@PathVariable Integer idOferta,
+    public PropostaTrocaResponse criar(@PathVariable String idOferta,
             @AuthenticationPrincipal UsuarioDetails usuario,
             @Valid @RequestBody CriarPropostaTrocaRequest request) {
         return service.criar(idOferta, usuario.getUsuario(), request);
@@ -36,19 +36,19 @@ public class PropostaTrocaController {
     }
 
     @GetMapping("/api/propostas-troca/{idProposta}")
-    public PropostaTrocaResponse buscar(@PathVariable Integer idProposta,
+    public PropostaTrocaResponse buscar(@PathVariable String idProposta,
             @AuthenticationPrincipal UsuarioDetails usuario) {
         return service.buscar(idProposta, usuario.getUsuario());
     }
 
     @PatchMapping("/api/propostas-troca/{idProposta}/aceitar")
-    public PropostaTrocaResponse aceitar(@PathVariable Integer idProposta,
+    public PropostaTrocaResponse aceitar(@PathVariable String idProposta,
             @AuthenticationPrincipal UsuarioDetails usuario) {
         return service.aceitar(idProposta, usuario.getUsuario());
     }
 
     @PatchMapping("/api/propostas-troca/{idProposta}/recusar")
-    public PropostaTrocaResponse recusar(@PathVariable Integer idProposta,
+    public PropostaTrocaResponse recusar(@PathVariable String idProposta,
             @AuthenticationPrincipal UsuarioDetails usuario) {
         return service.recusar(idProposta, usuario.getUsuario());
     }

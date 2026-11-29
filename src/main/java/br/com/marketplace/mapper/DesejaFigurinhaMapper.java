@@ -3,30 +3,30 @@ package br.com.marketplace.mapper;
 import br.com.marketplace.dto.desejaFigurinha.DesejaFigurinhaResponse;
 import br.com.marketplace.entity.DesejaFigurinha;
 import br.com.marketplace.entity.Figurinha;
-import br.com.marketplace.entity.Usuario;
 import org.springframework.stereotype.Component;
 
 @Component
 public class DesejaFigurinhaMapper {
 
     public DesejaFigurinha toEntity(
-            Usuario usuario,
+            String cpfUsuario,
             Figurinha figurinha
     ) {
         return new DesejaFigurinha(
-            usuario,
-            figurinha
+            cpfUsuario,
+            figurinha.getId()
         );
     }
 
     public DesejaFigurinhaResponse toResponse(
-            DesejaFigurinha desejaFigurinha
+            DesejaFigurinha desejo,
+            Figurinha figurinha
     ) {
         return new DesejaFigurinhaResponse(
-                desejaFigurinha.getUsuario().getCpf(),
-                desejaFigurinha.getFigurinha().getCodigo(),
-                desejaFigurinha.getFigurinha().getTipo(),
-                desejaFigurinha.getFigurinha().getNome()
+                desejo.getCpfUsuario(),
+                desejo.getId().getCodigo(),
+                desejo.getId().getTipo(),
+                figurinha == null ? null : figurinha.getNome()
         );
     }
 }

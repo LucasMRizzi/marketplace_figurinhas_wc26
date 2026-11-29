@@ -8,7 +8,8 @@ import br.com.marketplace.entity.Usuario;
 import br.com.marketplace.exception.RecursoJaExisteException;
 import br.com.marketplace.exception.RecursoNaoEncontradoException;
 import br.com.marketplace.mapper.UsuarioMapper;
-import br.com.marketplace.repository.UsuarioRepository;
+import br.com.marketplace.exception.RegraDeNegocioException;
+import br.com.marketplace.repository.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,13 @@ import java.util.List;
 public class UsuarioService {
     
     private final UsuarioRepository usuarioRepository;
+    private final PosseFigurinhaRepository posseRepository;
+    private final AlbumRepository albumRepository;
+    private final DesejaFigurinhaRepository desejoRepository;
+    private final OfertaRepository ofertaRepository;
+    private final ConcretizacaoRepository concretizacaoRepository;
+    private final AvaliacaoRepository avaliacaoRepository;
+    private final PropostaTrocaRepository propostaTrocaRepository;
     private final UsuarioMapper usuarioMapper;
 
     private final PasswordEncoder passwordEncoder;
@@ -113,7 +121,8 @@ public class UsuarioService {
 
         usuarioMapper.updateEntity(usuario, request);
 
-        return usuarioMapper.toResponse(usuario);
+        // Sem dirty checking no MongoDB: a alteração precisa de save explícito.
+        return usuarioMapper.toResponse(usuarioRepository.save(usuario));
     }
 
     /**
@@ -127,6 +136,23 @@ public class UsuarioService {
     @Transactional
     public void remover(String cpf){
         Usuario usuario = buscarEntidadePorCpf(cpf);
+
+        // Antigas FKs (RESTRICT): o MongoDB não impede referências pendentes.
+        boolean possuiReferencias =
+                posseRepository.existsByCpfUsuario(cpf)
+                        || albumRepository.existsByIdUsuario(cpf)
+                        || desejoRepository.existsByIdUsuario(cpf)
+                        || ofertaRepository.existsByCpfProponente(cpf)
+                        || concretizacaoRepository.existsByCpfAceitante(cpf)
+                        || avaliacaoRepository.existsByIdCpfAvaliadorOrIdCpfAvaliado(cpf, cpf)
+                        || propostaTrocaRepository.existsByCpfSolicitante(cpf);
+
+        if (possuiReferencias) {
+            throw new RegraDeNegocioException(
+                    "O usuário possui registros vinculados e não pode ser removido."
+            );
+        }
+
         usuarioRepository.delete(usuario);
     }
 

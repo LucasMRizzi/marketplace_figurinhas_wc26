@@ -4,35 +4,38 @@ import br.com.marketplace.dto.posseFigurinha.CriarPosseFigurinhaRequest;
 import br.com.marketplace.dto.posseFigurinha.PosseFigurinhaResponse;
 import br.com.marketplace.entity.Figurinha;
 import br.com.marketplace.entity.PosseFigurinha;
-import br.com.marketplace.entity.Usuario;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PosseFigurinhaMapper {
 
     public PosseFigurinha toEntity(
-            Usuario usuario,
+            String cpfUsuario,
             Figurinha figurinha,
             CriarPosseFigurinhaRequest request
     ) {
         return new PosseFigurinha(
-                usuario,
-                figurinha,
+                cpfUsuario,
+                figurinha.getId(),
                 request.quantidade()
         );
     }
 
+    /**
+     * O nome e o valor vêm da figurinha carregada pelo service.
+     */
     public PosseFigurinhaResponse toResponse(
-            PosseFigurinha posse_figurinha
+            PosseFigurinha posse,
+            Figurinha figurinha
     ){
         return new PosseFigurinhaResponse(
-                posse_figurinha.getIdPosse(),
-                posse_figurinha.getUsuario().getCpf(),
-                posse_figurinha.getFigurinha().getCodigo(),
-                posse_figurinha.getFigurinha().getTipo(),
-                posse_figurinha.getFigurinha().getNome(),
-                posse_figurinha.getQuantidade(),
-                posse_figurinha.getFigurinha().getValorDeMercado()
+                posse.getIdPosse(),
+                posse.getCpfUsuario(),
+                posse.getFigurinhaId().getCodigo(),
+                posse.getFigurinhaId().getTipo(),
+                figurinha == null ? null : figurinha.getNome(),
+                posse.getQuantidade(),
+                figurinha == null ? null : figurinha.getValorDeMercado()
         );
     }
 }

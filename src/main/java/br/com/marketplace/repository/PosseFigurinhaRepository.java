@@ -20,4 +20,8 @@ public interface PosseFigurinhaRepository extends MongoRepository<PosseFigurinha
     );
 
     List<PosseFigurinha> findByCpfUsuario(String cpf);
+
+    boolean existsByCpfUsuario(String cpf);
+
+    boolean existsByFigurinhaId(FigurinhaId figurinhaId);
 }

@@ -13,28 +13,34 @@ public class AvaliacaoMapper {
     public Avaliacao toEntity(
             CriarAvaliacaoRequest request,
             Concretizacao concretizacao,
-            Usuario avaliador,
-            Usuario avaliado
+            String cpfProponente,
+            String cpfAvaliador,
+            String cpfAvaliado
     ) {
         return new Avaliacao(
-                avaliador,
-                avaliado,
+                cpfAvaliador,
+                cpfAvaliado,
                 concretizacao,
+                cpfProponente,
                 request.nota(),
                 request.comentario()
         );
     }
 
+    /**
+     * Os usuários são carregados pelo service (sem lazy loading no MongoDB).
+     */
     public AvaliacaoResponse toResponse(
-            Avaliacao avaliacao
+            Avaliacao avaliacao,
+            Usuario avaliador,
+            Usuario avaliado
     ) {
         return new AvaliacaoResponse(
-                avaliacao.getConcretizacao()
-                        .getIdConcretizacao(),
-                avaliacao.getUsuarioAvaliador().getCpf(),
-                avaliacao.getUsuarioAvaliador().getNome(),
-                avaliacao.getUsuarioAvaliado().getCpf(),
-                avaliacao.getUsuarioAvaliado().getNome(),
+                avaliacao.getIdConcretizacao(),
+                avaliacao.getCpfAvaliador(),
+                avaliador == null ? null : avaliador.getNome(),
+                avaliacao.getCpfAvaliado(),
+                avaliado == null ? null : avaliado.getNome(),
                 avaliacao.getNota(),
                 avaliacao.getComentario(),
                 avaliacao.getData()

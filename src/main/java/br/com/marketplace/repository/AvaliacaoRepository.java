@@ -27,4 +27,6 @@ public interface AvaliacaoRepository
             "{ $group: { _id: null, media: { $avg: '$nota' } } }"
     })
     Optional<BigDecimal> calcularMediaPorAvaliado(String cpf);
+
+    boolean existsByIdCpfAvaliadorOrIdCpfAvaliado(String cpfAvaliador, String cpfAvaliado);
 }

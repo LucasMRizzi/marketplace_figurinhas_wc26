@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 public record OfertaResponse (
 
-        Integer idOferta,
+        String idOferta,
         StatusOferta status,
         TipoOferta tipo,
         LocalDateTime dataCriacao,
@@ -23,7 +23,7 @@ public record OfertaResponse (
         java.util.List<ItemCardResponse> itensOfertados,
         java.util.List<ItemSolicitadoResponse> itensSolicitados
 ) {
-    public record ItemCardResponse(Integer idItem, String codigo, String nome,
+    public record ItemCardResponse(String idItem, String codigo, String nome,
             String raridade, Integer quantidade, String condicao, String foto,
             BigDecimal valorUnitario, BigDecimal valorTotal) {}
     public record ItemSolicitadoResponse(String codigo, String nome,

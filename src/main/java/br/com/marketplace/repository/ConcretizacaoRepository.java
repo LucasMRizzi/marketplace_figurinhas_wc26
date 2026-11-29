@@ -17,4 +17,6 @@ public interface ConcretizacaoRepository
     List<Concretizacao> findByCpfAceitante(String cpf);
 
     List<Concretizacao> findByIdOfertaIn(Collection<String> idsOferta);
+
+    boolean existsByCpfAceitante(String cpf);
 }

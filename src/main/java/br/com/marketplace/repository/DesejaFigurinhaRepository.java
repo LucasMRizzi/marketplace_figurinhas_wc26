@@ -16,4 +16,8 @@ public interface DesejaFigurinhaRepository
     );
 
     List<DesejaFigurinha> findByIdUsuario(String cpf);
+
+    boolean existsByIdUsuario(String cpf);
+
+    boolean existsByIdCodigoAndIdTipo(String codigo, TipoFigurinha tipo);
 }

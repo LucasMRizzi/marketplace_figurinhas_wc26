@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public record CriarItemOfertadoRequest(
 
         @NotNull(message = "O ID da posse é obrigatório.")
-        Integer idPosse,
+        String idPosse,
 
         @NotNull(message = "A quantidade é obrigatória.")
         @Positive(message = "A quantidade deve ser maior que zero.")

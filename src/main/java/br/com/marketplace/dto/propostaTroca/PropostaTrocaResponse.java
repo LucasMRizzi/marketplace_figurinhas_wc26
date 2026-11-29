@@ -7,8 +7,8 @@ import java.util.List;
 import java.math.BigDecimal;
 
 public record PropostaTrocaResponse(
-        Integer idProposta,
-        Integer idOferta,
+        String idProposta,
+        String idOferta,
         StatusPropostaTroca status,
         LocalDateTime dataCriacao,
         LocalDateTime dataResposta,
@@ -23,7 +23,7 @@ public record PropostaTrocaResponse(
         List<ItemPropostaResponse> itens
 ) {
     public record ItemPropostaResponse(
-            Integer idItem, Integer idPosse, String codigo, String nome,
+            String idItem, String idPosse, String codigo, String nome,
             String raridade, Integer quantidade, String condicao, String foto,
             BigDecimal valorUnitario, BigDecimal valorTotal
     ) {}

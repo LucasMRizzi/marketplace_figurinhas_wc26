@@ -9,32 +9,26 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConcretizacaoMapper {
 
-    public Concretizacao toEntity(
-            Oferta oferta,
-            Usuario aceitante
-    ) {
-        return new Concretizacao(
-                oferta,
-                aceitante
-        );
-    }
-
+    /**
+     * A oferta e os usuários são carregados pelo service.
+     */
     public ConcretizacaoResponse toResponse(
-            Concretizacao concretizacao
+            Concretizacao concretizacao,
+            Oferta oferta,
+            Usuario aceitante,
+            Usuario proponente
     ) {
-        Oferta oferta = concretizacao.getOferta();
-
         return new ConcretizacaoResponse(
                 concretizacao.getIdConcretizacao(),
-                oferta.getIdOferta(),
+                concretizacao.getIdOferta(),
                 concretizacao.getStatusPagamento(),
                 concretizacao.getDataAceite(),
-                concretizacao.getAceitante().getCpf(),
-                concretizacao.getAceitante().getNome(),
-                oferta.getUsuarioProponente().getCpf(),
-                oferta.getUsuarioProponente().getNome(),
-                oferta.getTipo(),
-                oferta.getValorDeMercado()
+                concretizacao.getCpfAceitante(),
+                aceitante == null ? null : aceitante.getNome(),
+                oferta == null ? null : oferta.getCpfProponente(),
+                proponente == null ? null : proponente.getNome(),
+                oferta == null ? null : oferta.getTipo(),
+                oferta == null ? null : oferta.getValorDeMercado()
         );
     }
 }

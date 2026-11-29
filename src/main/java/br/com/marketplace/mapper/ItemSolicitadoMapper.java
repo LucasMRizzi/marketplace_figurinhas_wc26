@@ -5,7 +5,7 @@ import br.com.marketplace.dto.itemSolicitado.CriarItemSolicitadoRequest;
 import br.com.marketplace.dto.itemSolicitado.ItemSolicitadoResponse;
 import br.com.marketplace.entity.Figurinha;
 import br.com.marketplace.entity.ItemSolicitado;
-import br.com.marketplace.entity.Troca;
+import br.com.marketplace.entity.Oferta;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -13,25 +13,24 @@ public class ItemSolicitadoMapper {
 
     public ItemSolicitado toEntity(
             CriarItemSolicitadoRequest request,
-            Troca troca,
             Figurinha figurinha
     ) {
         return new ItemSolicitado(
-                troca,
                 figurinha,
                 request.quantidade()
         );
     }
 
     public ItemSolicitadoResponse toResponse(
+            Oferta oferta,
             ItemSolicitado item
     ) {
         return new ItemSolicitadoResponse(
                 item.getIdItemSolicitado(),
-                item.getTroca().getIdOferta(),
-                item.getFigurinha().getId().getCodigo(),
-                item.getFigurinha().getId().getTipo(),
-                item.getFigurinha().getNome(),
+                oferta.getIdOferta(),
+                item.getFigurinha().getCodigo(),
+                item.getFigurinha().getTipo(),
+                item.getNomeFigurinha(),
                 item.getQuantidade()
         );
     }

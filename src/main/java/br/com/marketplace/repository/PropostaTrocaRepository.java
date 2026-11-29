@@ -20,4 +20,10 @@ public interface PropostaTrocaRepository extends MongoRepository<PropostaTroca, 
 
     List<PropostaTroca> findByIdOfertaAndStatus(
             String idOferta, StatusPropostaTroca status);
+
+    boolean existsByIdOferta(String idOferta);
+
+    boolean existsByCpfSolicitante(String cpf);
+
+    boolean existsByItensIdPosseAndStatus(String idPosse, StatusPropostaTroca status);
 }

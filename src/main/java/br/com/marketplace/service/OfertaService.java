@@ -2,63 +2,42 @@ package br.com.marketplace.service;
 
 import br.com.marketplace.dto.oferta.OfertaResponse;
 import br.com.marketplace.entity.Oferta;
-import br.com.marketplace.entity.enums.StatusOferta;
-import br.com.marketplace.entity.enums.TipoOferta;
-import br.com.marketplace.entity.enums.TipoFigurinha;
-import br.com.marketplace.entity.Figurinha;
-import br.com.marketplace.entity.ItemOfertado;
-import br.com.marketplace.entity.PosseFigurinha;
 import br.com.marketplace.entity.Usuario;
-import br.com.marketplace.exception.RecursoNaoEncontradoException;
+import br.com.marketplace.entity.enums.StatusOferta;
+import br.com.marketplace.entity.enums.TipoFigurinha;
+import br.com.marketplace.entity.enums.TipoOferta;
 import br.com.marketplace.mapper.OfertaMapper;
 import br.com.marketplace.repository.OfertaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.data.jpa.domain.Specification;
-import jakarta.persistence.criteria.Join;
-import jakarta.persistence.criteria.JoinType;
-import jakarta.persistence.criteria.Predicate;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
- * Serviço responsável pelo gerenciamento principal das ofertas no marketplace.
- * Trata das consultas, filtros dinâmicos e de alterações manuais de estado (como a expiração),
- * servindo como base para as negociações de Venda e Troca.
+ * Consultas, filtros e alterações de estado das ofertas (coleção "ofertas").
  */
 @Service
 @RequiredArgsConstructor
 public class OfertaService {
 
     private final OfertaRepository ofertaRepository;
+    private final MongoTemplate mongoTemplate;
+    private final Referencias referencias;
     private final OfertaMapper ofertaMapper;
 
-    /**
-     * Busca os detalhes de uma oferta específica pelo seu identificador.
-     *
-     * @param idOferta Identificador único da oferta.
-     * @return OfertaResponse contendo os dados formatados da oferta.
-     * @throws RecursoNaoEncontradoException Se a oferta não for encontrada no banco de dados.
-     */
     @Transactional(readOnly = true)
-    public OfertaResponse buscar(Integer idOferta) {
-        return ofertaMapper.toResponse(
-                buscarEntidade(idOferta)
-        );
+    public OfertaResponse buscar(String idOferta) {
+        return toResponses(List.of(referencias.oferta(idOferta))).getFirst();
     }
 
-    /**
-     * Retorna uma lista de ofertas, permitindo filtragem dinâmica por tipo (Venda/Troca) 
-     * e por status (Pendente, Concretizada, Expirada).
-     * Se nenhum filtro for fornecido, retorna todas as ofertas registradas no sistema.
-     *
-     * @param tipo   Filtro opcional pelo tipo da oferta.
-     * @param status Filtro opcional pelo status atual da oferta.
-     * @return Lista de OfertaResponse correspondente aos filtros aplicados.
-     */
     @Transactional(readOnly = true)
     public List<OfertaResponse> listar(
             TipoOferta tipo,
@@ -67,8 +46,7 @@ public class OfertaService {
         List<Oferta> ofertas;
 
         if (tipo != null && status != null) {
-            ofertas = ofertaRepository
-                    .findByTipoAndStatus(tipo, status);
+            ofertas = ofertaRepository.findByTipoAndStatus(tipo, status);
         } else if (tipo != null) {
             ofertas = ofertaRepository.findByTipo(tipo);
         } else if (status != null) {
@@ -77,11 +55,16 @@ public class OfertaService {
             ofertas = ofertaRepository.findAll();
         }
 
-        return ofertas.stream()
-                .map(ofertaMapper::toResponse)
-                .toList();
+        return toResponses(ofertas);
     }
 
+    /**
+     * Busca avançada de ofertas pendentes (antes uma JPA Specification com joins).
+     *
+     * Os filtros sobre o proponente (cidade, nome, cpf) são resolvidos primeiro em
+     * "usuarios" e viram um filtro cpfProponente $in [...]. O filtro por tipo de
+     * figurinha usa o array embutido itensOfertados.figurinha.tipo, sem join.
+     */
     @Transactional(readOnly = true)
     public List<OfertaResponse> buscarAvancado(
             List<TipoOferta> tipos,
@@ -92,96 +75,103 @@ public class OfertaService {
             String termo,
             String cpfUsuarioExcluir
     ) {
-        Specification<Oferta> specification = (root, query, builder) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            Join<Oferta, Usuario> proponente = root.join("usuarioProponente", JoinType.INNER);
+        List<Criteria> filtros = new ArrayList<>();
 
-            if (tipos != null && !tipos.isEmpty()) {
-                predicates.add(root.get("tipo").in(tipos));
-            }
-            predicates.add(builder.equal(root.get("status"), StatusOferta.PENDENTE));
-            predicates.add(builder.notEqual(proponente.get("cpf"), cpfUsuarioExcluir));
-            if (valorMinimo != null) {
-                predicates.add(builder.greaterThanOrEqualTo(root.get("valorDeMercado"), valorMinimo));
-            }
-            if (valorMaximo != null) {
-                predicates.add(builder.lessThanOrEqualTo(root.get("valorDeMercado"), valorMaximo));
-            }
-            if (cidade != null && !cidade.isBlank()) {
-                predicates.add(builder.equal(builder.lower(proponente.get("endereco").get("cidade")), cidade.trim().toLowerCase()));
-            }
-            if (termo != null && !termo.isBlank()) {
-                String like = "%" + termo.trim().toLowerCase() + "%";
-                predicates.add(builder.or(
-                        builder.like(builder.lower(root.get("descricao")), like),
-                        builder.like(builder.lower(proponente.get("nome")), like),
-                        builder.like(proponente.get("cpf"), like)
-                ));
-            }
-            if (tiposFigurinha != null && !tiposFigurinha.isEmpty()) {
-                Join<Oferta, ItemOfertado> item = root.join("itensOfertados", JoinType.INNER);
-                Join<ItemOfertado, PosseFigurinha> posse = item.join("posseFigurinha", JoinType.INNER);
-                Join<PosseFigurinha, Figurinha> figurinha = posse.join("figurinha", JoinType.INNER);
-                predicates.add(figurinha.get("id").get("tipo").in(tiposFigurinha));
-            }
+        filtros.add(Criteria.where("status").is(StatusOferta.PENDENTE));
 
-            query.distinct(true);
-            return builder.and(predicates.toArray(Predicate[]::new));
-        };
+        if (cpfUsuarioExcluir != null) {
+            filtros.add(Criteria.where("cpfProponente").ne(cpfUsuarioExcluir));
+        }
 
-        return ofertaRepository.findAll(specification).stream()
-                .map(ofertaMapper::toResponse)
-                .toList();
+        if (tipos != null && !tipos.isEmpty()) {
+            filtros.add(Criteria.where("tipo").in(tipos));
+        }
+
+        if (valorMinimo != null || valorMaximo != null) {
+            Criteria valor = Criteria.where("valorDeMercado");
+            if (valorMinimo != null) valor = valor.gte(valorMinimo);
+            if (valorMaximo != null) valor = valor.lte(valorMaximo);
+            filtros.add(valor);
+        }
+
+        if (cidade != null && !cidade.isBlank()) {
+            List<String> cpfsDaCidade = cpfsDeUsuarios(
+                    Criteria.where("endereco.cidade").regex(exato(cidade.trim()))
+            );
+            filtros.add(Criteria.where("cpfProponente").in(cpfsDaCidade));
+        }
+
+        if (termo != null && !termo.isBlank()) {
+            Pattern contem = contem(termo.trim());
+            List<String> cpfsDoTermo = cpfsDeUsuarios(new Criteria().orOperator(
+                    Criteria.where("nome").regex(contem),
+                    Criteria.where("_id").regex(contem)
+            ));
+            filtros.add(new Criteria().orOperator(
+                    Criteria.where("descricao").regex(contem),
+                    Criteria.where("cpfProponente").in(cpfsDoTermo)
+            ));
+        }
+
+        if (tiposFigurinha != null && !tiposFigurinha.isEmpty()) {
+            filtros.add(Criteria.where("itensOfertados.figurinha.tipo").in(tiposFigurinha));
+        }
+
+        Query query = new Query(new Criteria().andOperator(filtros));
+
+        return toResponses(mongoTemplate.find(query, Oferta.class));
     }
 
-    /**
-     * Retorna todo o histórico de ofertas criadas por um usuário específico (o proponente).
-     *
-     * @param cpf CPF do usuário proponente.
-     * @return Lista de OfertaResponse vinculadas a este usuário.
-     */
     @Transactional(readOnly = true)
-    public List<OfertaResponse> listarPorUsuario(
-            String cpf
-    ) {
-        return ofertaRepository
-                .findByUsuarioProponenteCpf(cpf)
-                .stream()
-                .map(ofertaMapper::toResponse)
-                .toList();
+    public List<OfertaResponse> listarPorUsuario(String cpf) {
+        return toResponses(ofertaRepository.findByCpfProponente(cpf));
     }
 
     /**
-     * Expira manualmente uma oferta, alterando seu status para EXPIRADA.
-     * Utiliza o método encapsulado da entidade para garantir que apenas ofertas 
-     * no status PENDENTE possam sofrer essa alteração.
-     *
-     * @param idOferta Identificador da oferta a ser expirada.
-     * @return OfertaResponse com os dados atualizados da oferta.
-     * @throws RecursoNaoEncontradoException Se a oferta não for encontrada.
-     * @throws IllegalStateException         Se a oferta não estiver com o status PENDENTE (regra validada na entidade).
+     * Expira manualmente uma oferta pendente.
      */
     @Transactional
-    public OfertaResponse expirar(Integer idOferta) {
-        Oferta oferta = buscarEntidade(idOferta);
+    public OfertaResponse expirar(String idOferta) {
+        Oferta oferta = referencias.oferta(idOferta);
 
         oferta.expirar();
 
-        return ofertaMapper.toResponse(oferta);
+        return toResponses(List.of(ofertaRepository.save(oferta))).getFirst();
     }
 
     /**
      * =========================================================
-     * Buscas Auxiliares
+     * Auxiliares
      * =========================================================
      */
 
-    private Oferta buscarEntidade(Integer idOferta) {
-        return ofertaRepository.findById(idOferta)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException(
-                                "Oferta não encontrada."
-                        )
-                );
+    private List<OfertaResponse> toResponses(List<Oferta> ofertas) {
+        Map<String, Usuario> proponentes = referencias.usuarios(
+                ofertas.stream().map(Oferta::getCpfProponente).toList()
+        );
+
+        return ofertas.stream()
+                .map(oferta -> ofertaMapper.toResponse(
+                        oferta,
+                        proponentes.get(oferta.getCpfProponente())
+                ))
+                .toList();
+    }
+
+    private List<String> cpfsDeUsuarios(Criteria criteria) {
+        Query query = new Query(criteria);
+        query.fields().include("_id");
+        return mongoTemplate.find(query, Usuario.class)
+                .stream()
+                .map(Usuario::getCpf)
+                .toList();
+    }
+
+    private static Pattern exato(String valor) {
+        return Pattern.compile("^" + Pattern.quote(valor) + "$", Pattern.CASE_INSENSITIVE);
+    }
+
+    private static Pattern contem(String valor) {
+        return Pattern.compile(Pattern.quote(valor), Pattern.CASE_INSENSITIVE);
     }
 }

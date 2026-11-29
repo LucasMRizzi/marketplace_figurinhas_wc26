@@ -3,7 +3,6 @@ package br.com.marketplace.service;
 import br.com.marketplace.dto.album.AlbumResponse;
 import br.com.marketplace.dto.album.CriarAlbumRequest;
 import br.com.marketplace.entity.Album;
-import br.com.marketplace.entity.Usuario;
 import br.com.marketplace.entity.id.AlbumId;
 import br.com.marketplace.exception.RecursoJaExisteException;
 import br.com.marketplace.exception.RecursoNaoEncontradoException;
@@ -44,16 +43,15 @@ public class AlbumService {
             String cpfUsuario,
             CriarAlbumRequest request
     ) {
-        Usuario usuario = usuarioRepository
-                .findById(cpfUsuario)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException(
-                                "Usuário não encontrado."
-                        )
-                );
+        // Antiga FK fk_album_usuario: valida a existência do usuário.
+        if (!usuarioRepository.existsById(cpfUsuario)) {
+            throw new RecursoNaoEncontradoException(
+                    "Usuário não encontrado."
+            );
+        }
 
         AlbumId albumId = new AlbumId(
-                request.nome(),
+                request.nome().trim(),
                 cpfUsuario
         );
 
@@ -65,7 +63,7 @@ public class AlbumService {
 
         Album album = albumMapper.toEntity(
                 request,
-                usuario
+                cpfUsuario
         );
 
         Album salvo = albumRepository.save(album);
@@ -109,7 +107,7 @@ public class AlbumService {
         }
 
         return albumRepository
-                .findByUsuarioCpf(cpfUsuario)
+                .findByIdUsuario(cpfUsuario)
                 .stream()
                 .map(albumMapper::toResponse)
                 .toList();

@@ -22,7 +22,7 @@ public class ConcretizacaoController {
     @PostMapping("/ofertas/{idOferta}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ConcretizacaoResponse criar(
-            @PathVariable Integer idOferta,
+            @PathVariable String idOferta,
             @Valid
             @RequestBody CriarConcretizacaoRequest request
     ) {
@@ -40,7 +40,7 @@ public class ConcretizacaoController {
 
     @GetMapping("/{idConcretizacao}")
     public ConcretizacaoResponse buscar(
-            @PathVariable Integer idConcretizacao
+            @PathVariable String idConcretizacao
     ) {
         return concretizacaoService.buscar(
                 idConcretizacao
@@ -49,7 +49,7 @@ public class ConcretizacaoController {
 
     @GetMapping("/oferta/{idOferta}")
     public ConcretizacaoResponse buscarPorOferta(
-            @PathVariable Integer idOferta
+            @PathVariable String idOferta
     ) {
         return concretizacaoService.buscarPorOferta(
                 idOferta

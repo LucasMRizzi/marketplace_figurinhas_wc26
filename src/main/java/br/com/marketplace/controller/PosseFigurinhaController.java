@@ -38,7 +38,7 @@ public class PosseFigurinhaController {
     @GetMapping("/{idPosse}")
     public PosseFigurinhaResponse buscar(
             @PathVariable String cpf,
-            @PathVariable Integer idPosse
+            @PathVariable String idPosse
     ) {
         return posseService.buscar(idPosse);
     }
@@ -46,7 +46,7 @@ public class PosseFigurinhaController {
     @PatchMapping("/{idPosse}/quantidade/remover")
     public PosseFigurinhaResponse removerQuantidade(
             @PathVariable String cpf,
-            @PathVariable Integer idPosse,
+            @PathVariable String idPosse,
             @RequestParam @Positive int quantidade
     ) {
         return posseService.removerQuantidade(
@@ -59,7 +59,7 @@ public class PosseFigurinhaController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(
             @PathVariable String cpf,
-            @PathVariable Integer idPosse
+            @PathVariable String idPosse
     ) {
         posseService.remover(idPosse);
     }

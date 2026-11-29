@@ -3,23 +3,29 @@ package br.com.marketplace.messaging.pagamento;
 import br.com.marketplace.config.RabbitConfig;
 import br.com.marketplace.entity.Concretizacao;
 import br.com.marketplace.entity.Oferta;
-import br.com.marketplace.entity.Venda;
 import br.com.marketplace.exception.RecursoNaoEncontradoException;
 import br.com.marketplace.payment.PagamentoGateway;
 import br.com.marketplace.payment.ResultadoPagamento;
 import br.com.marketplace.repository.ConcretizacaoRepository;
-import br.com.marketplace.repository.VendaRepository;
+import br.com.marketplace.repository.OfertaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Processa os pagamentos das concretizações de forma assíncrona.
+ *
+ * Diferente do JPA, o MongoDB não tem dirty checking: as alterações na
+ * concretização e na oferta precisam de save() explícito, dentro da mesma
+ * transação para que as duas fiquem consistentes.
+ */
 @Component
 @RequiredArgsConstructor
 public class PagamentoConsumer {
 
     private final ConcretizacaoRepository concretizacaoRepository;
-    private final VendaRepository vendaRepository;
+    private final OfertaRepository ofertaRepository;
     private final PagamentoGateway pagamentoGateway;
 
     @RabbitListener(
@@ -45,7 +51,13 @@ public class PagamentoConsumer {
             return;
         }
 
-        Oferta oferta = concretizacao.getOferta();
+        Oferta oferta = ofertaRepository
+                .findById(concretizacao.getIdOferta())
+                .orElseThrow(() ->
+                        new RecursoNaoEncontradoException(
+                                "Oferta não encontrada."
+                        )
+                );
 
         if (!oferta.estaPendente()) {
             return;
@@ -56,24 +68,17 @@ public class PagamentoConsumer {
                     "TROCA-LEGADO-" + concretizacao.getIdConcretizacao()
             );
             oferta.concretizar();
+            salvar(concretizacao, oferta);
             return;
         }
-
-        Venda venda = vendaRepository
-                .findById(oferta.getIdOferta())
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException(
-                                "Venda não encontrada."
-                        )
-                );
 
         concretizacao.iniciarPagamento();
 
         ResultadoPagamento resultado =
                 pagamentoGateway.processar(
-                        venda.getValorDaProposta(),
-                        concretizacao.getAceitante().getCpf(),
-                        oferta.getUsuarioProponente().getCpf()
+                        oferta.getValorDaProposta(),
+                        concretizacao.getCpfAceitante(),
+                        oferta.getCpfProponente()
                 );
 
         if (resultado.aprovado()) {
@@ -87,5 +92,12 @@ public class PagamentoConsumer {
                     resultado.mensagem()
             );
         }
+
+        salvar(concretizacao, oferta);
+    }
+
+    private void salvar(Concretizacao concretizacao, Oferta oferta) {
+        concretizacaoRepository.save(concretizacao);
+        ofertaRepository.save(oferta);
     }
 }

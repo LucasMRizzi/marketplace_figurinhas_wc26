@@ -2,7 +2,6 @@ package br.com.marketplace.payment.grupoDoisBank;
 
 import br.com.marketplace.payment.PagamentoGateway;
 import br.com.marketplace.payment.ResultadoPagamento;
-import jakarta.persistence.Column;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;

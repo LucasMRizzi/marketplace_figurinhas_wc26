@@ -23,7 +23,7 @@ public class ItemSolicitadoController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ItemSolicitadoResponse criar(
-            @PathVariable Integer idOferta,
+            @PathVariable String idOferta,
             @Valid
             @RequestBody CriarItemSolicitadoRequest request
     ) {
@@ -35,7 +35,7 @@ public class ItemSolicitadoController {
 
     @GetMapping
     public List<ItemSolicitadoResponse> listar(
-            @PathVariable Integer idOferta
+            @PathVariable String idOferta
     ) {
         return itemSolicitadoService
                 .listarPorTroca(idOferta);
@@ -43,8 +43,8 @@ public class ItemSolicitadoController {
 
     @GetMapping("/{idItemSolicitado}")
     public ItemSolicitadoResponse buscar(
-            @PathVariable Integer idOferta,
-            @PathVariable Integer idItemSolicitado
+            @PathVariable String idOferta,
+            @PathVariable String idItemSolicitado
     ) {
         return itemSolicitadoService.buscar(
                 idOferta,
@@ -54,8 +54,8 @@ public class ItemSolicitadoController {
 
     @PutMapping("/{idItemSolicitado}")
     public ItemSolicitadoResponse atualizar(
-            @PathVariable Integer idOferta,
-            @PathVariable Integer idItemSolicitado,
+            @PathVariable String idOferta,
+            @PathVariable String idItemSolicitado,
             @Valid
             @RequestBody AtualizarItemSolicitadoRequest request
     ) {
@@ -69,8 +69,8 @@ public class ItemSolicitadoController {
     @DeleteMapping("/{idItemSolicitado}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(
-            @PathVariable Integer idOferta,
-            @PathVariable Integer idItemSolicitado
+            @PathVariable String idOferta,
+            @PathVariable String idItemSolicitado
     ) {
         itemSolicitadoService.remover(
                 idOferta,

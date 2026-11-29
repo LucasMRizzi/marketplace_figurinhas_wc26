@@ -23,7 +23,7 @@ public class AvaliacaoController {
     @PostMapping("/concretizacoes/{idConcretizacao}")
     @ResponseStatus(HttpStatus.CREATED)
     public AvaliacaoResponse criar(
-            @PathVariable Integer idConcretizacao,
+            @PathVariable String idConcretizacao,
             @AuthenticationPrincipal UsuarioDetails usuario,
             @Valid
             @RequestBody CriarAvaliacaoRequest request
@@ -39,7 +39,7 @@ public class AvaliacaoController {
             "/{idConcretizacao}/{cpfAvaliador}/{cpfAvaliado}"
     )
     public AvaliacaoResponse buscar(
-            @PathVariable Integer idConcretizacao,
+            @PathVariable String idConcretizacao,
             @PathVariable String cpfAvaliador,
             @PathVariable String cpfAvaliado
     ) {
@@ -70,7 +70,7 @@ public class AvaliacaoController {
             "/{idConcretizacao}/{cpfAvaliador}/{cpfAvaliado}"
     )
     public AvaliacaoResponse atualizar(
-            @PathVariable Integer idConcretizacao,
+            @PathVariable String idConcretizacao,
             @PathVariable String cpfAvaliador,
             @PathVariable String cpfAvaliado,
             @Valid
@@ -89,7 +89,7 @@ public class AvaliacaoController {
     )
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(
-            @PathVariable Integer idConcretizacao,
+            @PathVariable String idConcretizacao,
             @PathVariable String cpfAvaliador,
             @PathVariable String cpfAvaliado
     ) {

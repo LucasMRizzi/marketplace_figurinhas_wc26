@@ -33,7 +33,7 @@ public class VendaController {
 
     @GetMapping("/api/vendas/{idOferta}")
     public VendaResponse buscar(
-            @PathVariable Integer idOferta
+            @PathVariable String idOferta
     ) {
         return vendaService.buscar(idOferta);
     }
@@ -47,7 +47,7 @@ public class VendaController {
 
     @PatchMapping("/api/vendas/{idOferta}")
     public VendaResponse atualizar(
-            @PathVariable Integer idOferta,
+            @PathVariable String idOferta,
             @Valid
             @RequestBody AtualizarVendaRequest request
     ) {
@@ -60,7 +60,7 @@ public class VendaController {
     @DeleteMapping("/api/vendas/{idOferta}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(
-            @PathVariable Integer idOferta
+            @PathVariable String idOferta
     ) {
         vendaService.remover(idOferta);
     }

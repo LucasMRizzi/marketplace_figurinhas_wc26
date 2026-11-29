@@ -4,9 +4,9 @@ import br.com.marketplace.entity.enums.Condicao;
 import br.com.marketplace.entity.enums.TipoFigurinha;
 
 public record ItemOfertadoResponse(
-        Integer idItem,
-        Integer idOferta,
-        Integer idPosse,
+        String idItem,
+        String idOferta,
+        String idPosse,
         String nomeFigurinha,
         Integer quantidadeOfertada,
         Condicao condicao,

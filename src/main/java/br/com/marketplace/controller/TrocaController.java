@@ -32,7 +32,7 @@ public class TrocaController {
 
     @GetMapping("/api/trocas/{idOferta}")
     public TrocaResponse buscar(
-            @PathVariable Integer idOferta
+            @PathVariable String idOferta
     ) {
         return trocaService.buscar(idOferta);
     }
@@ -47,7 +47,7 @@ public class TrocaController {
     @DeleteMapping("/api/trocas/{idOferta}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(
-            @PathVariable Integer idOferta
+            @PathVariable String idOferta
     ) {
         trocaService.remover(idOferta);
     }

@@ -12,7 +12,7 @@ public class PagamentoProducer {
     private final RabbitTemplate rabbitTemplate;
 
     public void solicitarProcessamento(
-            Integer idConcretizacao
+            String idConcretizacao
     ) {
         ProcessarPagamentoMessage mensagem =
                 new ProcessarPagamentoMessage(
