@@ -3,23 +3,17 @@ package br.com.marketplace.repository;
 import br.com.marketplace.entity.DesejaFigurinha;
 import br.com.marketplace.entity.enums.TipoFigurinha;
 import br.com.marketplace.entity.id.DesejaFigurinhaId;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
 
-public interface DesejaFigurinhaRepository extends JpaRepository<DesejaFigurinha, DesejaFigurinhaId> {
-    List<DesejaFigurinha>
-    findByFigurinhaIdCodigoAndFigurinhaIdTipo(
+public interface DesejaFigurinhaRepository
+        extends MongoRepository<DesejaFigurinha, DesejaFigurinhaId> {
+
+    List<DesejaFigurinha> findByIdCodigoAndIdTipo(
             String codigo,
             TipoFigurinha tipo
     );
 
-    boolean
-    existsByUsuarioCpfAndFigurinhaIdCodigoAndFigurinhaIdTipo(
-            String cpf,
-            String codigo,
-            TipoFigurinha tipo
-    );
-
-    List<DesejaFigurinha> findByUsuarioCpf(String cpf);
+    List<DesejaFigurinha> findByIdUsuario(String cpf);
 }

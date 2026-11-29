@@ -1,25 +1,20 @@
 package br.com.marketplace.repository;
 
 import br.com.marketplace.entity.Concretizacao;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 public interface ConcretizacaoRepository
-        extends JpaRepository<Concretizacao, Integer> {
+        extends MongoRepository<Concretizacao, String> {
 
-    Optional<Concretizacao> findByOfertaIdOferta(
-            Integer idOferta
-    );
+    Optional<Concretizacao> findByIdOferta(String idOferta);
 
-    boolean existsByOfertaIdOferta(
-            Integer idOferta
-    );
+    boolean existsByIdOferta(String idOferta);
 
-    List<Concretizacao> findByAceitanteCpf(
-            String cpf
-    );
+    List<Concretizacao> findByCpfAceitante(String cpf);
 
-    List<Concretizacao> findByOfertaUsuarioProponenteCpf(String cpf);
+    List<Concretizacao> findByIdOfertaIn(Collection<String> idsOferta);
 }

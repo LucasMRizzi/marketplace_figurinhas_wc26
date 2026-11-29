@@ -2,35 +2,29 @@ package br.com.marketplace.repository;
 
 import br.com.marketplace.entity.Avaliacao;
 import br.com.marketplace.entity.id.AvaliacaoId;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.mongodb.repository.Aggregation;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 public interface AvaliacaoRepository
-        extends JpaRepository<Avaliacao, AvaliacaoId> {
+        extends MongoRepository<Avaliacao, AvaliacaoId> {
 
-    List<Avaliacao> findByUsuarioAvaliadoCpf(
-            String cpf
-    );
+    List<Avaliacao> findByIdCpfAvaliado(String cpf);
 
-    List<Avaliacao> findByUsuarioAvaliadorCpf(
-            String cpf
-    );
+    List<Avaliacao> findByIdCpfAvaliador(String cpf);
 
-    List<Avaliacao>
-    findByConcretizacaoIdConcretizacao(
-            Integer idConcretizacao
-    );
+    List<Avaliacao> findByIdIdConcretizacao(String idConcretizacao);
 
-    @Query("""
-        SELECT AVG(a.nota)
-        FROM Avaliacao a
-        WHERE a.usuarioAvaliado.cpf = :cpf
-    """)
-    BigDecimal calcularMediaPorAvaliado(
-            @Param("cpf") String cpf
-    );
+    /**
+     * Substitui o JPQL "SELECT AVG(a.nota) ... WHERE a.usuarioAvaliado.cpf = :cpf"
+     * e o trigger trg_atualizar_media_avaliacao_usuario.
+     */
+    @Aggregation(pipeline = {
+            "{ $match: { '_id.cpfAvaliado': ?0 } }",
+            "{ $group: { _id: null, media: { $avg: '$nota' } } }"
+    })
+    Optional<BigDecimal> calcularMediaPorAvaliado(String cpf);
 }

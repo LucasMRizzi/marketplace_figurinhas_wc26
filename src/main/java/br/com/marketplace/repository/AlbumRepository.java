@@ -1,13 +1,13 @@
 package br.com.marketplace.repository;
 
 import br.com.marketplace.entity.Album;
-import br.com.marketplace.entity.Usuario;
 import br.com.marketplace.entity.id.AlbumId;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
-import java.util.Optional;
 
-public interface AlbumRepository extends JpaRepository<Album, AlbumId> {
-    List<Album> findByUsuarioCpf(String cpf);
+public interface AlbumRepository extends MongoRepository<Album, AlbumId> {
+
+    /** { "_id.usuario": cpf } */
+    List<Album> findByIdUsuario(String cpf);
 }

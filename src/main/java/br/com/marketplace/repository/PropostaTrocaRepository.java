@@ -2,19 +2,22 @@ package br.com.marketplace.repository;
 
 import br.com.marketplace.entity.PropostaTroca;
 import br.com.marketplace.entity.enums.StatusPropostaTroca;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
+import java.util.Collection;
 import java.util.List;
 
-public interface PropostaTrocaRepository extends JpaRepository<PropostaTroca, Integer> {
-    boolean existsByOfertaIdOfertaAndSolicitanteCpfAndStatus(
-            Integer idOferta, String cpf, StatusPropostaTroca status);
-    List<PropostaTroca> findByOfertaUsuarioProponenteCpfOrderByDataCriacaoDesc(String cpf);
-    List<PropostaTroca> findBySolicitanteCpfOrderByDataCriacaoDesc(String cpf);
-    List<PropostaTroca> findByOfertaUsuarioProponenteCpfAndStatusOrderByDataCriacaoDesc(
+public interface PropostaTrocaRepository extends MongoRepository<PropostaTroca, String> {
+
+    boolean existsByIdOfertaAndCpfSolicitanteAndStatus(
+            String idOferta, String cpf, StatusPropostaTroca status);
+
+    List<PropostaTroca> findByIdOfertaInAndStatusOrderByDataCriacaoDesc(
+            Collection<String> idsOferta, StatusPropostaTroca status);
+
+    List<PropostaTroca> findByCpfSolicitanteAndStatusOrderByDataCriacaoDesc(
             String cpf, StatusPropostaTroca status);
-    List<PropostaTroca> findBySolicitanteCpfAndStatusOrderByDataCriacaoDesc(
-            String cpf, StatusPropostaTroca status);
-    List<PropostaTroca> findByOfertaIdOfertaAndStatus(
-            Integer idOferta, StatusPropostaTroca status);
+
+    List<PropostaTroca> findByIdOfertaAndStatus(
+            String idOferta, StatusPropostaTroca status);
 }

@@ -3,14 +3,13 @@ package br.com.marketplace.repository;
 import br.com.marketplace.entity.Figurinha;
 import br.com.marketplace.entity.enums.TipoFigurinha;
 import br.com.marketplace.entity.id.FigurinhaId;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
-import java.util.Optional;
 
-public interface FigurinhaRepository extends JpaRepository<Figurinha, FigurinhaId> {
+public interface FigurinhaRepository extends MongoRepository<Figurinha, FigurinhaId> {
 
     List<Figurinha> findByIdTipo(TipoFigurinha tipo);
 
-    Optional<Figurinha> findByNomeContainingIgnoreCase(String nome);
+    List<Figurinha> findByNomeContainingIgnoreCase(String nome);
 }

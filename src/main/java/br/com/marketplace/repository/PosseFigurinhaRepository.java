@@ -1,33 +1,23 @@
 package br.com.marketplace.repository;
 
 import br.com.marketplace.entity.PosseFigurinha;
-import br.com.marketplace.entity.enums.TipoFigurinha;
 import br.com.marketplace.entity.id.FigurinhaId;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface PosseFigurinhaRepository extends JpaRepository<PosseFigurinha, Integer> {
-    Optional<PosseFigurinha>
-    findByUsuarioCpfAndFigurinhaIdCodigoAndFigurinhaIdTipo(
-            String cpf,
-            String codigo,
-            TipoFigurinha tipo
-    );
+public interface PosseFigurinhaRepository extends MongoRepository<PosseFigurinha, String> {
 
-    boolean
-    existsByUsuarioCpfAndFigurinhaIdCodigoAndFigurinhaIdTipo(
-            String cpf,
-            String codigo,
-            TipoFigurinha tipo
-    );
-
-    List<PosseFigurinha> findByUsuarioCpf(String cpf);
-
-    boolean
-    existsByUsuarioCpfAndFigurinhaId(
+    Optional<PosseFigurinha> findByCpfUsuarioAndFigurinhaId(
             String cpf,
             FigurinhaId figurinhaId
     );
+
+    boolean existsByCpfUsuarioAndFigurinhaId(
+            String cpf,
+            FigurinhaId figurinhaId
+    );
+
+    List<PosseFigurinha> findByCpfUsuario(String cpf);
 }
