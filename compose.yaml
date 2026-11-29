@@ -1,30 +1,29 @@
 services:
-  postgres:
-    image: postgres:17
-    container_name: marketplace-postgres
+  mongo:
+    image: mongo:7
+    container_name: marketplace-mongo
     restart: unless-stopped
-
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: ["--replSet", "rs0", "--bind_ip_all"]
 
     ports:
-      - "${POSTGRES_PORT}:5432"
+      - "27017:27017"
 
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./database:/docker-entrypoint-initdb.d:ro
+      - mongo_data:/data/db
 
+    # Inicializa o replica set na primeira execução (necessário para transações)
     healthcheck:
       test:
         [
-          "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "--eval",
+          "try{rs.status().ok}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok}"
         ]
       interval: 5s
-      timeout: 5s
-      retries: 10
+      timeout: 10s
+      retries: 20
 
     networks:
       - marketplace-network
@@ -63,7 +62,7 @@ services:
       - marketplace-network
 
 volumes:
-  postgres_data:
+  mongo_data:
   rabbitmq_data:
 
 networks:
