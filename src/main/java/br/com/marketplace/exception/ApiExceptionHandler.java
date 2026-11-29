@@ -25,14 +25,9 @@ public class ApiExceptionHandler {
         return response(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
-    @ExceptionHandler({RegraDeNegocioException.class, IllegalArgumentException.class})
+    @ExceptionHandler({RegraDeNegocioException.class, IllegalArgumentException.class, IllegalStateException.class})
     public ResponseEntity<Map<String, String>> handleBusinessRule(RuntimeException exception) {
         return response(HttpStatus.BAD_REQUEST, exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<Map<String, String>> handleIllegalState(IllegalStateException exception) {
-        return response(HttpStatus.CONFLICT, exception.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
